@@ -1,27 +1,58 @@
+
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   margin: 0;
   padding: 0;
 }
 
-.bg-offwhite {
-  background-color: #fafafa;
+/* Typography & Fonts */
+.font-inter { font-family: 'Inter', sans-serif; }
+.font-poppins { font-family: 'Poppins', sans-serif; }
+.font-georgia, .text-georgia { font-family: Georgia, serif; }
+
+.heading-title { font-size: 2.5rem; letter-spacing: -0.5px; }
+
+/* Text Sizing Utilities */
+.text-huge { font-size: 2.5rem; }
+.text-095 { font-size: 0.95rem; }
+.text-090 { font-size: 0.90rem; }
+.text-085 { font-size: 0.85rem; }
+.text-080 { font-size: 0.8rem; }
+.text-075 { font-size: 0.75rem; }
+.text-070 { font-size: 0.7rem; }
+.text-065 { font-size: 0.65rem; }
+.text-060 { font-size: 0.6rem; }
+.ls-1 { letter-spacing: 1px; }
+.ls-05 { letter-spacing: 0.5px; }
+.line-height-1 { line-height: 1; }
+
+/* Colors */
+.text-warning-custom { color: #fbbf24; }
+.text-danger-custom { color: #ef4444; }
+.text-success-custom { color: #22c55e; }
+
+/* Layout & Backgrounds */
+.bg-offwhite { background-color: #fafafa; }
+.bg-dark-section { background-color: #161616; color: #ffffff; }
+.bg-red-section { background-color: #ef3b3a; color: #ffffff; }
+.bg-light-gray { background-color: #f3f4f6; }
+
+/* Auth Page Background Updates */
+.user-login-page, .staff-login-page, .admin-login-page {
+  min-height: 100vh;
+  background-color: #ebebeb; 
+  display: flex;
+  align-items: center;
+  width: 100%;
 }
 
-.bg-dark-section {
-  background-color: #161616;
-  color: #ffffff;
+.login-left-panel, .staff-left-panel, .admin-left-panel {
+  background-color: transparent; 
+  border-right: 1px solid #d1d5db; 
 }
 
-.bg-red-section {
-  background-color: #ef3b3a;
-  color: #ffffff;
-}
-
-.text-georgia {
-  font-family: Georgia, serif;
-}
-
+/* UI Elements */
 .custom-card {
   background-color: #ffffff;
   border-radius: 12px;
@@ -30,16 +61,8 @@ body {
   transition: transform 0.2s ease;
 }
 
-.custom-card:hover {
-  transform: translateY(-2px);
-}
-
-.top-banner {
-  background-color: #fffcf0;
-  border-bottom: 1px solid #f6f0db;
-  padding: 4px 0;
-  font-size: 0.7rem;
-}
+.custom-card:hover { transform: translateY(-2px); }
+.top-banner { background-color: #fffcf0; border-bottom: 1px solid #f6f0db; padding: 4px 0; font-size: 0.7rem; }
 
 .navbar-main {
   background-color: #000000;
@@ -50,30 +73,19 @@ body {
   z-index: 1050; 
 }
 
-.nav-link-custom {
-  font-weight: 500;
-  font-size: 1rem;
-  color: #ffffff !important;
-}
-
-.nav-link-secondary {
-  font-weight: 500;
-  font-size: 1rem;
-  color: #a0aec0 !important;
-}
+.nav-link-custom { font-weight: 500; font-size: 1rem; color: #ffffff !important; }
+.nav-link-secondary { font-weight: 500; font-size: 1rem; color: #a0aec0 !important; }
 
 .btn-custom-red {
-  background-color: #ef3b3a;
-  color: #ffffff;
-  border: none;
+  background-color: #ef3b3a !important;
+  color: #ffffff !important;
+  border: none !important;
   font-weight: 700;
-  border-radius: 6px;
+  border-radius: 8px;
+  transition: background-color 0.2s;
 }
 
-.btn-custom-red:hover {
-  background-color: #dc2626;
-  color: #ffffff;
-}
+.btn-custom-red:hover { background-color: #dc2626 !important; color: #ffffff !important; }
 
 .btn-custom-outline {
   border: 1px solid #e2e8f0;
@@ -82,14 +94,16 @@ body {
   border-radius: 8px;
   background-color: transparent;
 }
+.link-no-decor { text-decoration: none; color: inherit; }
 
-.login-box {
+/* Forms & Inputs */
+.login-box, .staff-login-form-container, .login-form-container {
   width: 100%;
   max-width: 500px;
   background-color: #ffffff;
   padding: 40px;
   border-radius: 12px;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
   border-top: 4px solid #ef3b3a;
 }
 
@@ -103,728 +117,709 @@ body {
   border-top: 4px solid #ef3b3a;
 }
 
-.form-control-custom {
+.form-control-custom, .staff-input, .mobile-input {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 0.85rem 1rem;
   font-size: 0.95rem;
   box-shadow: none !important;
 }
+.form-control-custom:focus { border-color: #ef3b3a; }
 
-.form-control-custom:focus {
-  border-color: #ef3b3a;
+/* Icons & Images */
+.icon-circle { display: flex; align-items: center; justify-content: center; border-radius: 50%; width: 36px; height: 36px; }
+.icon-circle-lg, .staff-logo-circle, .login-logo-circle { width: 120px; height: 120px; border-radius: 50%; background-color: #fce8e8; display: flex; align-items: center; justify-content: center; }
+.icon-circle-md, .feature-icon, .staff-feature-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.image-circle-lg { width: 100px; height: 100px; }
+.feature-image { width: 22px; height: 22px; object-fit: contain; }
+.icon-lg-white { width: 45px; height: 45px; object-fit: contain; filter: brightness(0) invert(1); }
+.icon-sm { width: 24px; height: 24px; object-fit: contain; }
+
+/* Text Utilities */
+.small-label, .form-label-custom, .staff-form-label { font-size: 0.75rem; font-weight: 700; color: #111; letter-spacing: 0.5px; text-transform: uppercase; }
+.tp-avatar { width: 36px; height: 36px; font-size: 0.8rem; }
+.or-divider { width: 56px; height: 56px; z-index: 10; font-size: 0.9rem; }
+.badge-custom { letter-spacing: 1px; font-size: 0.7rem; }
+
+/* Dimensions / Spacing */
+.w-12 { width: 12px; }
+.h-12 { height: 12px; }
+.w-24 { width: 24px; }
+.h-24 { height: 24px; }
+.mw-600 { max-width: 600px; }
+.mt-15 { margin-top: 15px; }
+.ml-n15 { margin-left: -15px; }
+
+/* Layout specific */
+.top-border-line { height: 4px; background-color: #ef3b3a; width: 100%; }
+.cards-container { max-width: 1100px; margin: 0 auto; }
+.section-padding { padding: 90px 0; }
+
+/* Live Tracker Specific Styles */
+.live-tracker-layout { height: calc(100vh - 70px); }
+.sidebar-left { width: 320px; min-width: 320px; }
+.sidebar-right { width: 350px; min-width: 350px; }
+.map-bg { background-color: #f3f4f6; }
+.bottom-floating-panel { border-top: 4px solid #ef3b3a; z-index: 10; bottom: 0; left: 0; width: 100%; background-color: white; }
+
+.bus-item-active { border: 1px solid #ef3b3a; background-color: rgba(239, 59, 58, 0.1); cursor: pointer; transition: all 0.2s; }
+.bus-item-inactive { border: 1px solid rgba(108, 117, 125, 0.25); background-color: rgba(255, 255, 255, 0.05); cursor: pointer; transition: all 0.2s; }
+.bus-item-inactive:hover { background-color: rgba(255, 255, 255, 0.1); }
+
+.warning-banner { background-color: rgba(245, 158, 11, 0.1); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.2); }
+
+/* Timeline specific */
+.timeline-container { position: relative; padding-left: 6px; }
+.timeline-container::before { content: ''; position: absolute; top: 6px; bottom: 0; left: 11px; width: 2px; background-color: #e5e7eb; }
+.timeline-item { position: relative; z-index: 2; }
+.timeline-dot-red { width: 12px; height: 12px; border-radius: 50%; background-color: #ef4444; }
+.timeline-dot-gray { width: 12px; height: 12px; border-radius: 50%; background-color: rgba(108, 117, 125, 0.25); }
+.timeline-pulse { width: 24px; height: 24px; background-color: rgba(239, 68, 68, 0.25); border-radius: 50%; }
+
+.amenities-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+/* Positioning utilities for Map */
+.z-0 { z-index: 0; }
+.z-5 { z-index: 5; }
+.z-10 { z-index: 10; }
+.cur-pointer { cursor: pointer; }
+
+.map-svg-layer { z-index: 0; position: absolute; width: 100%; height: 100%; top: 0; left: 0; }
+.map-marker-1 { top: 380px; left: 430px; z-index: 5; }
+.map-marker-2 { top: 200px; left: 600px; z-index: 5; color: #374151; }
+.map-marker-3 { top: 650px; left: 250px; z-index: 5; color: #374151; }
+.map-text-1 { top: 750px; left: 150px; font-size: 0.75rem; color: #6b7280; font-weight: 600; }
+.map-text-2 { top: 520px; left: 350px; font-size: 0.75rem; color: #6b7280; font-weight: 600; }
+.map-text-3 { top: 250px; left: 580px; font-size: 0.75rem; color: #6b7280; font-weight: 600; }
+.map-text-4 { top: 100px; left: 780px; font-size: 0.75rem; color: #6b7280; font-weight: 600; }
+
+.search-input-dark { background-color: #212529; color: white; border: 1px solid rgba(108, 117, 125, 0.5); box-shadow: none; }
+.search-input-dark:focus { background-color: #212529; color: white; border-color: #ef3b3a; box-shadow: none; }
+.search-input-light { border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.search-input-light:focus { border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+/* Custom Scrollbars */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(156, 163, 175, 0.5); border-radius: 10px; }
+
+/* Footer elements */
+.footer-main { background-color: #161616; color: #ffffff; padding: 60px 0 30px 0; border-top: 1px solid #222222; }
+.footer-logo { height: 55px; margin-right: 10px; }
+.footer-desc { line-height: 1.6; max-width: 280px; }
+.footer-heading { letter-spacing: 0.5px; }
+.footer-bottom { border-top: 1px solid #222222; }
+
+/* Auth Pages Specific Components */
+.bus-track-title { font-weight: 800; color: #4a5568; letter-spacing: 1px; }
+.welcome-title, .staff-portal-title { font-weight: 800; font-size: 2.2rem; color: #111; }
+.login-subtitle, .staff-subtitle { color: #718096; }
+.feature-container, .staff-feature-container { max-width: 400px; width: 100%; }
+.feature-card, .staff-feature-card { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+.feature-title, .staff-feature-title { margin: 0; font-weight: 700; font-size: 0.9rem; }
+.feature-description, .staff-feature-description { color: #a0aec0; font-size: 0.75rem; }
+.sign-in-title, .staff-signin-title { font-weight: 800; color: #111; }
+.sign-in-subtitle, .staff-signin-subtitle { color: #718096; font-size: 0.9rem; }
+
+.role-toggle, .staff-role-toggle { background-color: #f3f4f6; border-radius: 8px; }
+.role-link, .staff-role-link { flex: 1; text-align: center; padding: 8px 0; border-radius: 6px; text-decoration: none; font-size: 0.85rem; }
+.active-role, .staff-active-role { background-color: #111; color: #fff; font-weight: 600; }
+.inactive-role, .staff-inactive-role { color: #718096; font-weight: 500; }
+.disabled-role, .staff-disabled-role { color: #a0aec0; font-weight: 500; cursor: not-allowed; }
+
+.offer-alert { background-color: #fffaf0; border: 1px solid #fbd38d; border-radius: 8px; }
+.offer-icon { margin-right: 12px; }
+.offer-title { color: #9c4221; font-weight: 700; font-size: 0.8rem; }
+.offer-text { color: #c05621; font-size: 0.75rem; }
+
+.mobile-input-wrapper, .staff-password-wrapper { border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
+.staff-password-wrapper { display: flex; align-items: center; }
+.country-code { background-color: #f8f9fa; border-right: 1px solid #e2e8f0; font-weight: 600; }
+
+.resend-otp { font-size: 0.75rem; color: #ef3b3a; font-weight: 600; text-decoration: none; }
+.otp-input { width: 60px; height: 50px; font-size: 1.2rem; font-weight: 700; border-radius: 8px; border: 1px solid #e2e8f0; }
+.active-otp { border: 2px solid #111; }
+
+.send-otp-btn, .staff-signin-btn { background-color: #ef3b3a; border: none; border-radius: 8px; font-weight: 700; color: white; }
+
+.google-btn, .staff-google-btn { border-radius: 8px; border-color: #e2e8f0; color: #4a5568; font-weight: 600; }
+.google-letter, .staff-google-letter { color: #4285F4; font-weight: 800; margin-right: 10px; }
+
+.create-account-btn { border-radius: 8px; border-color: #e2e8f0; color: #111; font-weight: 700; }
+.divider-line, .staff-divider-line { border-color: #e2e8f0; }
+.divider-text, .staff-divider-text { color: #a0aec0; font-size: 0.75rem; }
+.account-text, .staff-contact-text { color: #a0aec0; font-size: 0.8rem; }
+.security-text { font-size: 0.7rem; color: #a0aec0; }
+.staff-password-input { font-size: 0.9rem; }
+.staff-show-btn { font-size: 0.75rem; color: #ef3b3a; font-weight: 700; }
+.remember-me { font-size: 0.85rem; color: #4a5568; }
+.forgot-password { font-size: 0.8rem; color: #ef3b3a; font-weight: 600; text-decoration: none; }
+.admin-email { color: #ef3b3a; font-weight: 700; text-decoration: none; font-size: 0.85rem; }
+.staff-security-box { background-color: #f8f9fa; border-radius: 6px; border: 1px solid #e2e8f0; }
+.staff-security-text { font-size: 0.7rem; color: #718096; }
+.staff-logo-icon { font-size: 3.5rem; }
+
+/* Feature Colors */
+.route-icon { background-color: #eef2ff; color: #4f46e5; }
+.schedule-icon { background-color: #fffbeb; color: #d97706; }
+.passenger-icon { background-color: #f3f4f6; color: #4a5568; }
+.location-icon { background-color: #fce8e8; }
+.clock-icon { background-color: #f3f4f6; }
+.gift-icon { background-color: #fffaf0; }
+
+Staff Registration 
+.h-4 {
+  height: 4px !important;
 }
 
-.icon-circle {
+.max-w-200 {
+  max-width: 200px;
+}
+
+.strength-bar {
+  height: 4px;
+  border-radius: 2px;
+}
+/* ==========================================
+   11. PRIVATE BOOKING UI SPECIFICS
+   ========================================== */
+
+/* Dots for Form inputs */
+.dot-black { width: 10px; height: 10px; background-color: #111; border-radius: 50%; }
+.dot-red { width: 10px; height: 10px; background-color: #ef4444; border-radius: 50%; }
+
+/* Swap Button Circle */
+.swap-btn-circle {
+  width: 34px;
+  height: 34px;
+  background-color: #111;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 25px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.swap-btn-circle:hover {
+  background-color: #333;
+}
+
+/* Wallet and Form Specifics */
+.points-checkbox-card {
+  background-color: rgba(251, 191, 36, 0.1); /* light yellow tint */
+  border-color: rgba(251, 191, 36, 0.4);
+  border-radius: 8px;
+}
+.custom-checkbox-lg .form-check-input {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-color: #f59e0b;
+}
+.custom-checkbox-lg .form-check-input:checked {
+  background-color: #f59e0b;
+  border-color: #f59e0b;
+}
+
+/* Green Bonus Card */
+.bonus-card-green {
+  background-color: #dcfce7;
+}
+.text-success-dark { color: #166534; }
+.bg-success-dark { background-color: #166534; color: white; }
+
+/* Result Card Badges */
+.badge-light-blue {
+  background-color: #e0f2fe;
+  color: #0284c7;
+}
+.badge-light-green {
+  background-color: #dcfce7;
+  color: #166534;
+}
+.badge-light-orange {
+  background-color: #ffedd5;
+  color: #9a3412;
+}
+.text-orange-dark { color: #9a3412; }
+
+/* Timeline Graphic */
+.timeline-graphic-container {
+  width: 130px;
+  text-align: center;
+}
+.dash-line {
+  flex-grow: 1;
+  border-top: 2px dashed #cbd5e1;
+}
+.timeline-bus-icon {
+  width: 24px;
+  height: 24px;
+  margin: 0 8px;
+}
+.min-w-150 {
+  min-width: 150px;
+}
+
+/* Dark Section Cards */
+.dark-info-card-gray {
+  background-color: #262626;
+  border: 1px solid #404040;
+}
+.dark-info-card-green {
+  background-color: #2e7d32;
+  border: 1px solid #1b5e20;
+}
+/* ==========================================
+   12. PASSENGER DETAILS & SEAT MAP UI
+   ========================================== */
+
+/* Seat Map Container */
+.seat-map-container {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+/* Individual Seat Boxes */
+.seat-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.seat-drv {
+  background-color: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.seat-available {
+  background-color: #ffffff;
+  border: 1.5px solid #475569;
+  color: #0f172a;
+}
+.seat-available:hover {
+  background-color: #f1f5f9;
+}
+
+.seat-selected {
+  background-color: #ef4444;
+  border: 1.5px solid #ef4444;
+  color: #ffffff;
+}
+
+.seat-occupied {
+  background-color: #e2e8f0;
+  border: 1.5px solid #cbd5e1;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Seat Legend Boxes */
+.legend-box {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.legend-available { background-color: #ffffff; border: 1px solid #475569; }
+.legend-selected { background-color: #ef4444; }
+.legend-occupied { background-color: #e2e8f0; }
+
+/* Safety Settings & Banners */
+.safety-portal-card {
+  background-color: #fffcf0;
+  border-color: #fbd38d !important;
+}
+.custom-checkbox-green .form-check-input:checked {
+  background-color: #22c55e;
+  border-color: #22c55e;
+}
+.text-orange-dark {
+  color: #b45309;
+}
+
+/* Intent Declaration Cards */
+.intent-card {
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.intent-card-active {
+  border-color: #ef4444;
+  background-color: #ffffff;
+}
+.intent-card-inactive {
+  border-color: #e2e8f0;
+  background-color: #ffffff;
+}
+
+.radio-dot-active {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  box-shadow: 0 0 0 3px #fee2e2;
+}
+.radio-dot-inactive {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+}
+
+/* Reward Banner */
+.reward-banner-green {
+  background-color: #dcfce7;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+/* Summary Panel Dark Boxes */
+.summary-inner-box {
+  background-color: #262626;
+  border: 1px solid #333333;
+}
+.assurance-box-dark {
+  background-color: #2e1c1c; /* Very dark red tint */
+  border: 1px solid #452424;
+}
+
+/* ==========================================
+   13. ACCOUNT DASHBOARD UI
+   ========================================== */
+
+/* User Profile Avatar */
+.avatar-circle-lg {
+  width: 90px;
+  height: 90px;
+  font-size: 2.5rem;
+  background-color: #fce8e8; /* Soft red tint */
+  color: #ef4444; /* Custom Red */
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
 }
 
-.section-padding {
-  padding: 90px 0;
+/* Sidebar Navigation Tabs */
+.account-sidebar-link {
+  color: #475569;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
 }
 
-.footer-main {
-  background-color: #161616;
-  color: #ffffff;
-  padding: 60px 0 30px 0;
-  border-top: 1px solid #222222;
+.account-sidebar-link:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
 }
 
-.link-no-decor {
-  text-decoration: none;
-  color: inherit;
-}
-/* MAIN PAGE */
-
-.user-login-page {
-  min-height: 100vh;
-  background-color: #f8f9fa;
+/* Override Bootstrap's default active pill color to our custom red */
+.nav-pills .nav-link.active, 
+.account-sidebar-link.active {
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
 }
 
+/* Feedback Emojis */
+.feedback-emoji-box {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, background-color 0.2s;
+  cursor: pointer;
+}
 
-/*  LEFT PANEL*/
+.feedback-emoji-box:hover {
+  transform: translateY(-3px);
+  background-color: #fce8e8 !important;
+  border-color: #ef4444 !important;
+}
 
+.max-w-600 {
+  max-width: 600px;
+}
+
+/* ==========================================
+   14. EDIT PROFILE FULL PAGE UI
+   ========================================== */
+
+/* Wrapper width limit */
+.max-w-900 {
+  max-width: 900px;
+}
+
+/* Avatar Upload styling */
+.avatar-upload-circle {
+  width: 100px;
+  height: 100px;
+  background-color: #fce8e8;
+  color: #ef4444;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #fca5a5;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.avatar-upload-circle:hover {
+  background-color: #fee2e2;
+  border-color: #ef4444;
+}
+
+/* Edit pencil badge */
+.avatar-edit-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.avatar-edit-badge:hover {
+  background-color: #f8fafc;
+  transform: scale(1.05);
+}
+
+/* Custom Profile Navbar Link Hover */
+.nav-profile-link {
+  transition: all 0.2s ease;
+}
+
+.nav-profile-link:hover, .nav-profile-link:active {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff !important;
+}
+
+/* ==========================================
+   16. FEEDBACK & SUPPORT UI
+   ========================================== */
+
+/* Interactive Emoji Selector */
+.feedback-emoji-box {
+  flex: 1;
+  max-width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  user-select: none;
+  border-color: #e2e8f0 !important;
+}
+
+.feedback-emoji-box:hover {
+  transform: translateY(-3px);
+  background-color: #f8fafc !important;
+}
+
+/* Active state when an emoji is clicked */
+.feedback-emoji-box.active {
+  background-color: #fce8e8 !important;
+  border-color: #ef4444 !important;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+  transform: translateY(-3px);
+}
+
+/* Utilities */
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.bg-offwhite {
+  background-color: #f8fafc;
+}
+
+/* ==========================================
+   15. TRANSIT WALLET UI
+   ========================================== */
+
+/* Max width constraints inherited from EditProfile max-w-900 */
+
+.transaction-item {
+  cursor: default;
+}
+
+.transaction-item:hover {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.transition-all {
+  transition: all 0.2s ease;
+}
+
+/* Specific button sizing utility for mobile */
+@media (min-width: 768px) {
+  .w-md-auto {
+    width: auto !important;
+  }
+}
+
+/* ==========================================
+   18. STAFF REGISTRATION UI
+   ========================================== */
+
+/* Secure Portal Alert Card */
+.secure-alert {
+  background-color: #f1f5f9 !important;
+  border-left: 4px solid #0f172a !important;
+  border-radius: 8px;
+}
+
+/* Dark theme OTP active state for Staff */
+.active-otp-dark {
+  border-color: #0f172a !important;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1) !important;
+  outline: none;
+  background-color: #fff;
+}
+
+/* Specific text transform utility */
+.text-uppercase {
+  text-transform: uppercase;
+}
+
+/* ==========================================
+   19. STAFF MULTI-STEP REGISTRATION UI
+   ========================================== */
+
+/* Layout & Backgrounds */
 .login-left-panel {
-  background-color: transparent;
-  border-right: none;
+  background-color: #f8fafc;
 }
 
 .login-logo-circle {
-  width: 120px;
-  height: 120px;
-  background-color: #fce8e8;
-  border-radius: 50%;
-}
-
-.bus-track-title {
-  font-weight: 800;
-  color: #4a5568;
-  letter-spacing: 1px;
-}
-
-.welcome-title {
-  font-weight: 800;
-  font-size: 2.2rem;
-  color: #111;
-}
-
-.login-subtitle {
-  color: #718096;
-}
-
-
-/* FEATURE CARDS */
-
-.feature-container {
-  max-width: 400px;
-}
-
-.feature-card {
-  border: none;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.feature-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.location-icon {
-  background-color: #fce8e8;
-}
-
-.clock-icon {
-  background-color: #f3f4f6;
-}
-
-.gift-icon {
-  background-color: #fffaf0;
-}
-
-.feature-image {
-  width: 35px;
-  height: 35px;
-  object-fit: contain;
-}
-
-.feature-title {
-  margin: 0;
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.feature-description {
-  color: #a0aec0;
-  font-size: 0.75rem;
-}
-
-
-/*LOGIN FORM*/
-
-.login-form-container {
-  width: 100%;
-  max-width: 500px;
-
-  background-color: #ffffff;
-
-  padding: 40px;
-
-  border-radius: 12px;
-
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-
-  border-top: 4px solid #ef3b3a;
-}
-
-.sign-in-title {
-  font-weight: 800;
-  color: #111;
-}
-
-.sign-in-subtitle {
-  color: #718096;
-  font-size: 0.9rem;
-}
-
-
-/* ROLE TOGGLE */
-
-.role-toggle {
-  background-color: #f3f4f6;
-  border-radius: 8px;
-}
-
-.role-link {
-  flex: 1;
-
-  text-align: center;
-
-  padding: 8px 0;
-
-  border-radius: 6px;
-
-  text-decoration: none;
-
-  font-size: 0.85rem;
-}
-
-.active-role {
-  background-color: #111;
-  color: #fff;
-  font-weight: 600;
-}
-
-.inactive-role {
-  color: #718096;
-  font-weight: 500;
-}
-
-.disabled-role {
-  color: #a0aec0;
-  font-weight: 500;
-  cursor: not-allowed;
-}
-
-
-/* OFFER ALERT*/
-
-.offer-alert {
-  background-color: #fffaf0;
-  border: 1px solid #fbd38d;
-  border-radius: 8px;
-}
-
-.offer-icon {
-  margin-right: 12px;
-}
-
-.offer-title {
-  color: #9c4221;
-  font-weight: 700;
-  font-size: 0.8rem;
-}
-
-.offer-text {
-  color: #c05621;
-  font-size: 0.75rem;
-}
-
-
-/*  FORM */
-
-.form-label-custom {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #111;
-  letter-spacing: 0.5px;
-}
-
-.mobile-input-wrapper {
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.country-code {
-  background-color: #f8f9fa;
-  border-right: 1px solid #e2e8f0;
-  font-weight: 600;
-}
-
-.mobile-input {
-  font-size: 0.9rem;
-}
-
-
-/*
-   OTP
- */
-
-.resend-otp {
-  font-size: 0.75rem;
-  color: #ef3b3a;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.otp-input {
-  width: 60px;
-  height: 50px;
-
-  font-size: 1.2rem;
-  font-weight: 700;
-
-  border-radius: 8px;
-
-  border: 1px solid #e2e8f0;
-}
-
-.active-otp {
-  border: 2px solid #111;
-}
-
-
-/* 
-   BUTTONS
-*/
-
-.send-otp-btn {
-  background-color: #ef3b3a;
-  border: none;
-  border-radius: 8px;
-  font-weight: 700;
-}
-
-.google-btn {
-  border-radius: 8px;
-  border-color: #e2e8f0;
-  color: #4a5568;
-  font-weight: 600;
-}
-
-.google-letter {
-  color: #4285F4;
-  font-weight: 800;
-  margin-right: 10px;
-}
-
-.create-account-btn {
-  border-radius: 8px;
-  border-color: #e2e8f0;
-  color: #111;
-  font-weight: 700;
-}
-
-
-/* =========================
-   DIVIDER
-========================= */
-
-.divider-line {
-  border-color: #e2e8f0;
-}
-
-.divider-text {
-  color: #a0aec0;
-  font-size: 0.75rem;
-}
-
-
-/* =========================
-   BOTTOM TEXT
-========================= */
-
-.account-text {
-  color: #a0aec0;
-  font-size: 0.8rem;
-}
-
-.security-text {
-  font-size: 0.7rem;
-  color: #a0aec0;
-}
-/* =========================
-   STAFF LOGIN PAGE
-========================= */
-
-.staff-login-page {
-  background-color: #eceff1;
-  min-height: 100vh;
-  width: 100%;
-  display: flex;
-  align-items: center;
-}
-
-
-/* =========================
-   LEFT PANEL
-========================= */
-
-.staff-left-panel {
-  background-color: #eceff1;
-  border-right: 1px solid #eaeaea;
-}
-
-.staff-logo-circle {
-  width: 120px;
-  height: 120px;
-  background-color: #fce8e8;
-  border-radius: 50%;
-}
-
-.staff-logo-icon {
-  font-size: 3.5rem;
-}
-
-.staff-portal-title {
-  font-weight: 800;
-  font-size: 2.2rem;
-  color: #111;
-}
-
-.staff-subtitle {
-  color: #718096;
-}
-
-
-/* =========================
-   FEATURE CARDS
-========================= */
-
-.staff-feature-container {
-  width: 100%;
-  max-width: 400px;
-}
-
-.staff-feature-card {
-  border: none;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.staff-feature-icon {
-  width: 40px;
-  height: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-}
-
-.route-icon {
-  background-color: #eef2ff;
-  color: #4f46e5;
-}
-
-.schedule-icon {
-  background-color: #fffbeb;
-  color: #d97706;
-}
-
-.passenger-icon {
-  background-color: #f3f4f6;
-  color: #4a5568;
-}
-
-.staff-feature-title {
-  margin: 0;
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.staff-feature-description {
-  color: #a0aec0;
-  font-size: 0.75rem;
-}
-
-
-/* =========================
-   LOGIN FORM
-========================= */
-
-.staff-login-form-container {
-  width: 100%;
-  max-width: 500px;
-
-  background-color: #ffffff;
-
-  padding: 40px;
-
-  border-radius: 12px;
-
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-
-  border-top: 4px solid #ef3b3a;
-}
-
-.staff-signin-title {
-  font-weight: 800;
-  color: #111;
-}
-
-.staff-signin-subtitle {
-  color: #718096;
-  font-size: 0.9rem;
-}
-
-
-/* =========================
-   ROLE TOGGLE
-========================= */
-
-.staff-role-toggle {
-  background-color: #f3f4f6;
-  border-radius: 8px;
-}
-
-.staff-role-link {
-  flex: 1;
-  text-align: center;
-  padding: 8px 0;
-  border-radius: 6px;
-  text-decoration: none;
-  font-size: 0.85rem;
-}
-
-.staff-active-role {
-  background-color: #111;
-  color: #fff;
-  font-weight: 600;
-}
-
-.staff-inactive-role {
-  color: #718096;
-  font-weight: 500;
-}
-
-.staff-disabled-role {
-  color: #a0aec0;
-  font-weight: 500;
-  cursor: not-allowed;
-}
-
-
-/* =========================
-   FORM
-========================= */
-
-.staff-form-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #111;
-  letter-spacing: 0.5px;
-}
-
-.staff-input {
-  font-size: 0.9rem;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-}
-
-.staff-password-wrapper {
-  display: flex;
-  align-items: center;
-
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-
-  overflow: hidden;
-}
-
-.staff-password-input {
-  font-size: 0.9rem;
-}
-
-.staff-show-btn {
-  font-size: 0.75rem;
-  color: #ef3b3a;
-  font-weight: 700;
-}
-
-
-/* =========================
-   REMEMBER / FORGOT
-========================= */
-
-.remember-me {
-  font-size: 0.85rem;
-  color: #4a5568;
-}
-
-.forgot-password {
-  font-size: 0.8rem;
-  color: #ef3b3a;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-
-/* =========================
-   BUTTON
-========================= */
-
-.staff-signin-btn {
-  background-color: #ef3b3a;
-  border: none;
-  border-radius: 8px;
-  font-weight: 700;
-}
-
-
-/* =========================
-   DIVIDER
-========================= */
-
-.staff-divider-line {
-  border-color: #e2e8f0;
-}
-
-.staff-divider-text {
-  color: #a0aec0;
-  font-size: 0.75rem;
-}
-
-
-/* =========================
-   GOOGLE BUTTON
-========================= */
-
-.staff-google-btn {
-  border-radius: 8px;
-  border-color: #e2e8f0;
-  color: #4a5568;
-  font-weight: 600;
-}
-
-.staff-google-letter {
-  color: #4285F4;
-  font-weight: 800;
-  margin-right: 10px;
-}
-
-
-/* =========================
-   ADMIN CONTACT
-========================= */
-
-.staff-contact-text {
-  color: #a0aec0;
-  font-size: 0.8rem;
-}
-
-.admin-email {
-  color: #ef3b3a;
-  font-weight: 700;
-  text-decoration: none;
-  font-size: 0.85rem;
-}
-
-
-/* =========================
-   SECURITY
-========================= */
-
-.staff-security-box {
-  background-color: #f8f9fa;
-  border-radius: 6px;
-  border: 1px solid #e2e8f0;
-}
-
-.staff-security-text {
-  font-size: 0.7rem;
-  color: #718096;
-}
-/* Layout & Lines */
-.top-border-line {
-  height: 4px;
-  background-color: #ef3b3a;
-  width: 100%;
-}
-
-.cards-container {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-/* Typography & Fonts */
-.font-inter {
-  font-family: 'Inter', sans-serif;
-}
-
-.font-poppins {
-  font-family: 'Poppins', sans-serif;
-}
-
-.font-georgia {
-  font-family: Georgia, serif;
-}
-
-.heading-title {
-  font-size: 2.5rem;
-  letter-spacing: -0.5px;
-}
-
-.text-095 {
-  font-size: 0.95rem;
-}
-
-.text-085 {
-  font-size: 0.85rem;
-}
-
-.text-080 {
-  font-size: 0.8rem;
-}
-
-/* UI Elements */
-.tp-avatar {
-  width: 36px;
-  height: 36px;
-  font-size: 0.8rem;
-}
-
-.or-divider {
-  width: 56px;
-  height: 56px;
-  z-index: 10;
-  font-size: 0.9rem;
-}
-
-.badge-custom {
-  letter-spacing: 1px;
-  font-size: 0.7rem;
-}
-
-/* Imagery & Icons */
-.image-circle-lg {
   width: 100px;
   height: 100px;
 }
 
-.icon-lg-white {
-  width: 45px;
-  height: 45px;
-  object-fit: contain;
-  filter: brightness(0) invert(1);
+/* Feature Step Cards */
+.feature-card {
+  border-radius: 12px;
+  transition: all 0.2s ease;
 }
 
 .icon-circle {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.icon-sm {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-
-/* Footer elements */
-.footer-logo {
-  height: 55px;
-  margin-right: 10px;
-}
-
-.footer-desc {
-  line-height: 1.6;
-  max-width: 280px;
-}
-
-.footer-heading {
+/* Form Customizations */
+.form-label-custom {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
   letter-spacing: 0.5px;
+  text-transform: uppercase;
 }
 
-.footer-bottom {
-  border-top: 1px solid #222222;
+.form-control-custom {
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #f8fafc;
 }
+
+.form-control-custom:focus {
+  background-color: #ffffff;
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* Mobile Input Wrapper */
+.mobile-input-wrapper {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.mobile-input-wrapper:focus-within {
+  background-color: #ffffff;
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.mobile-input-wrapper .country-code {
+  background-color: #f1f5f9;
+  border-right: 1px solid #cbd5e1;
+}
+
+.mobile-input-wrapper .mobile-input {
+  background-color: transparent;
+}
+
+.mobile-input-wrapper .mobile-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Progress Bar */
+.custom-progress-bar {
+  height: 6px;
+  border-radius: 10px;
+  background-color: #e2e8f0;
+}
+
+/* Typography & Utilities */
+.text-danger-custom {
+  color: #ef4444 !important;
+}
+
+.btn-custom-red {
+  background-color: #ef4444;
+  transition: all 0.2s ease;
+}
+
+.btn-custom-red:hover {
+  background-color: #dc2626;
+  transform: translateY(-2px);
+}
+
+.link-no-decor {
+  text-decoration: none;
+}
+
+.link-no-decor:hover {
+  text-decoration: underline;
+}
+
+.text-070 { font-size: 0.70rem; }
+.text-075 { font-size: 0.75rem; }
+.text-080 { font-size: 0.80rem; }
+.text-085 { font-size: 0.85rem; }
+.text-090 { font-size: 0.90rem; }
+

@@ -2,16 +2,17 @@ import React from 'react';
 import { Container, Row, Col, Button, Badge, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import bannerImg from '../assets/Images/banner.svg';
-import smallBusImg from '../assets/Images/sbus.svg';
 import logo from '../assets/Images/Bus-track-logo.svg'; 
-import clock from '../assets/Images/clock.svg'
-import crowd from '../assets/Images/crowd.svg'
-import explore from '../assets/Images/explore.svg'
-import gps from '../assets/Images/gps.svg'
-import points from '../assets/Images/points.svg'
-import share from '../assets/Images/share.svg'
-import staff from '../assets/Images/staff.svg'
-import track from '../assets/Images/track.svg'
+import clock from '../assets/Images/clock.svg';
+import crowd from '../assets/Images/crowd.svg';
+import explore from '../assets/Images/explore.svg';
+import gps from '../assets/Images/gps.svg';
+import points from '../assets/Images/points.svg';
+import share from '../assets/Images/share.svg';
+import staff from '../assets/Images/staff.svg';
+import track from '../assets/Images/track.svg';
+
+import '../index.css';
 
 const Home = () => {
   return (
@@ -27,7 +28,8 @@ const Home = () => {
               Get <strong className="fw-bold">5 Free Transit Passes</strong> on first sign-up — worth ₹150. Auto-credited on verification.
             </span>
           </div>
-          <Link to="/login" className="text-danger fw-bold link-no-decor">
+          {/* Claim Now maps to User Registration */}
+          <Link to="/signup" className="text-danger fw-bold link-no-decor">
             Claim Now <span className="fs-6 align-middle">&rarr;</span>
           </Link>
         </Container>
@@ -56,10 +58,10 @@ const Home = () => {
               </p>
 
               <div className="d-flex gap-3 mb-5">
-                <Button className="btn-custom-red px-4 py-3">
+                <Button as={Link} to="/track" className="btn-custom-red px-4 py-3">
                   Track My Bus
                 </Button>
-                <Button variant="outline-light" className="px-4 py-3 fw-bold rounded" style={{ borderColor: '#333333', color: '#cccccc', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+                <Button as={Link} to="/routes" variant="outline-light" className="px-4 py-3 fw-bold rounded" style={{ borderColor: '#333333', color: '#cccccc', backgroundColor: 'rgba(255,255,255,0.02)' }}>
                   View Routes
                 </Button>
               </div>
@@ -80,8 +82,9 @@ const Home = () => {
               </div>
             </Col>
 
+            {/* ANIMATED BUS BANNER CONTAINER */}
             <Col lg={6} md={12} className="d-flex flex-column align-items-center justify-content-center mt-5 mt-lg-0">
-              <div className="w-100 position-relative" style={{ maxWidth: '480px' }}>
+            <div className="w-100 position-relative" style={{ maxWidth: '480px' }}>
                 <img src={bannerImg} alt="Bus Vector Art" className="img-fluid d-block w-100" />
               </div>
             </Col>
@@ -183,7 +186,7 @@ const Home = () => {
                   <p className="text-secondary text-georgia mb-2" style={{ lineHeight: '1.5' }}>
                     See your bus move on a live map. Updated every few seconds using crowdsourced passenger GPS — zero hardware dependency.
                   </p>
-                  <Badge bg="primary">CROWD-POWERED</Badge>
+                  <Badge bg="danger">CROWD-POWERED</Badge>
                 </div>
               </div>
 
@@ -196,7 +199,7 @@ const Home = () => {
                   <p className="text-secondary text-georgia mb-2" style={{ lineHeight: '1.5' }}>
                     Earn points by sharing your ride location. Redeem for live tracking sessions or free passes worth ₹150.
                   </p>
-                  <Badge bg="primary">GIVE & TAKE</Badge>
+                  <Badge bg="danger">GIVE & TAKE</Badge>
                 </div>
               </div>
 
@@ -209,6 +212,7 @@ const Home = () => {
                   <p className="text-secondary text-georgia mb-0" style={{ lineHeight: '1.5' }}>
                     1-tap share of your bus's live location via WhatsApp — help family or friends track when you'll arrive.
                   </p>
+                   <Badge bg="danger">SHARE</Badge>
                 </div>
               </div>
             </Col>
@@ -223,7 +227,7 @@ const Home = () => {
                   <p className="text-secondary text-georgia mb-2" style={{ lineHeight: '1.5' }}>
                     Arrival times adjusted in real-time for traffic and crowd levels. Know exactly when to leave home.
                   </p>
-                  <Badge bg="primary">AI-POWERED</Badge>
+                  <Badge bg="danger">AI-POWERED</Badge>
                 </div>
               </div>
 
@@ -236,7 +240,7 @@ const Home = () => {
                   <p className="text-secondary text-georgia mb-2" style={{ lineHeight: '1.5' }}>
                     Live seat availability from fellow passengers — Empty, Moderate, or Full — before you even reach the stop.
                   </p>
-                  <Badge bg="primary">LIVE DATA</Badge>
+                  <Badge bg="danger">LIVE DATA</Badge>
                 </div>
               </div>
 
@@ -249,6 +253,7 @@ const Home = () => {
                   <p className="text-secondary text-georgia mb-0" style={{ lineHeight: '1.5' }}>
                     Browse all routes, stops, and timetables. Plan trips ahead with predictive scheduling built on real ridership data.
                   </p>
+                   <Badge bg="danger">TRACK</Badge>
                 </div>
               </div>
             </Col>
@@ -320,7 +325,7 @@ const Home = () => {
                     <span className="text-warning fw-bold">10 pts to go</span>
                   </div>
 
-                  <Button as={Link} to="/login" className="btn-custom-red w-100 py-3 text-georgia">
+                  <Button as={Link} to="/admin-login" className="btn-custom-red w-100 py-3 text-georgia">
                     Redeem Points &rarr;
                   </Button>
                 </div>
@@ -337,8 +342,7 @@ const Home = () => {
             <span className="text-danger fw-bolder text-georgia" style={{ fontSize: '0.85rem', letterSpacing: '0.5px' }}>
               DATA QUALITY
             </span>
-            <h2 className="fw-bolder text-dark mt-1 mb-2" style={{ fontSize: '2.5rem', letterSpacing: '-0.5px' }}>
-              Three-tier GPS accuracy.
+ <h2 className="fw-bolder text-dark mt-1 mb-2" style={{ fontSize: '2.5rem', letterSpacing: '-0.5px' }}>              Three-tier GPS accuracy.
             </h2>
             <p className="text-secondary text-georgia fs-5">
               BUS TRACK intelligently blends multiple data sources for the most accurate position.
@@ -368,7 +372,6 @@ const Home = () => {
                   <Badge style={{ backgroundColor: '#dcfce7', color: '#f2f7f4', position: 'absolute', top: '-10px', right: '-10px' }}>TIER 2</Badge>
                   <div className="fs-1 mt-4 mb-3">
                      <img src={crowd} alt="crowd" style={{ height: '48px', width: 'auto', objectFit: 'contain' }}/>
-
                   </div>
                   <Card.Title className="fw-bold text-dark mb-2">Passenger GPS</Card.Title>
                   <Card.Text className="text-secondary text-georgia mb-4" style={{ lineHeight: '1.6' }}>
@@ -384,7 +387,7 @@ const Home = () => {
                 <Card.Body className="p-0 position-relative">
                   <Badge style={{ backgroundColor: '#f3e8ff', color: '#eeebf3', position: 'absolute', top: '-10px', right: '-10px' }}>TIER 3</Badge>
                   <div className="fs-1 mt-4 mb-3">
-                <img src={gps} alt="gps" style={{ height: '48px', width: 'auto', objectFit: 'contain' }}/>
+                    <img src={gps} alt="gps" style={{ height: '48px', width: 'auto', objectFit: 'contain' }}/>
                   </div>
                   <Card.Title className="fw-bold text-dark mb-2">Hardware GPS</Card.Title>
                   <Card.Text className="text-secondary text-georgia mb-4" style={{ lineHeight: '1.6' }}>
@@ -424,7 +427,7 @@ const Home = () => {
                     RP
                   </div>
                   <div className="text-georgia">
-                    <h6 className="fw-bold text-dark m-0">Ramesh Patil</h6>
+                    <h6 className="fw-bold text-dark m-0">Ramesh Lakde</h6>
                     <span className="text-secondary" style={{ fontSize: '0.8rem' }}>Daily commuter, Khamgaon</span>
                   </div>
                 </div>
@@ -444,8 +447,8 @@ const Home = () => {
                     SK
                   </div>
                   <div className="text-georgia">
-                    <h6 className="fw-bold text-dark m-0">Sunita Kulkarni</h6>
-                    <span className="text-secondary" style={{ fontSize: '0.8rem' }}>Student, Buldhana</span>
+                    <h6 className="fw-bold text-dark m-0">Samiksha Punde</h6>
+                    <span className="text-secondary" style={{ fontSize: '0.8rem' }}>Student, Amravti</span>
                   </div>
                 </div>
               </Card>
@@ -464,7 +467,7 @@ const Home = () => {
                     AM
                   </div>
                   <div className="text-georgia">
-                    <h6 className="fw-bold text-dark m-0">Arjun More</h6>
+                    <h6 className="fw-bold text-dark m-0">Vaishnavi Lafe</h6>
                     <span className="text-secondary" style={{ fontSize: '0.8rem' }}>Office worker, Akola</span>
                   </div>
                 </div>
@@ -483,12 +486,15 @@ const Home = () => {
             Create your account in 60 seconds. Get 5 free transit passes instantly.
           </p>
           
-          <div className="d-flex justify-content-center gap-3 mb-4">
-            <Button as={Link} to="/signup" className="bg-white text-danger border-0 fw-bold px-5 py-3 fs-5 rounded">
-              Create Account
+          <div className="d-flex justify-content-center flex-wrap gap-3 mb-4">
+            <Button as={Link} to="/signup" className="bg-white text-danger border-0 fw-bold px-4 py-3 fs-5 rounded shadow-sm">
+              User Sign Up
             </Button>
-            <Button variant="outline-light" className="fw-bold px-5 py-3 fs-5 rounded bg-transparent">
-              View Live Map
+            <Button as={Link} to="/staff-registration" className="bg-dark text-white border-0 fw-bold px-4 py-3 fs-5 rounded shadow-sm">
+              Staff Sign Up
+            </Button>
+            <Button as={Link} to="/admin-login" variant="outline-light" className="fw-bold px-4 py-3 fs-5 rounded bg-transparent border-2">
+              Admin Login
             </Button>
           </div>
 
@@ -516,18 +522,18 @@ const Home = () => {
               <div className="d-flex flex-column gap-3 text-georgia">
                 <Link to="/track" className="link-no-decor text-secondary">Track Live</Link>
                 <Link to="/routes" className="link-no-decor text-secondary">Routes</Link>
-                <Link to="/schedule" className="link-no-decor text-secondary">Schedules</Link>
-                <Link to="/login" className="link-no-decor text-secondary">Transit Points</Link>
+                <Link to="/book-bus" className="link-no-decor text-secondary">Book Bus</Link>
+                <Link to="/admin-login" className="link-no-decor text-secondary">Transit Points</Link>
               </div>
             </Col>
 
             <Col lg={2} md={4} xs={6} className="mb-4 mb-md-0">
               <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>ACCOUNT</h6>
               <div className="d-flex flex-column gap-3 text-georgia">
-                <Link to="/signup" className="link-no-decor text-secondary">Sign Up</Link>
-                <Link to="/login" className="link-no-decor text-secondary">Login</Link>
-                <Link to="/staff-login" className="link-no-decor text-secondary">Staff Portal</Link>
-                <Link to="/admin" className="link-no-decor text-secondary">Admin Portal</Link>
+                <Link to="/signup" className="link-no-decor text-secondary">User Registration</Link>
+                <Link to="/staff-registration" className="link-no-decor text-secondary">Staff Registration</Link>
+                <Link to="/admin-login" className="link-no-decor text-secondary">Admin Login</Link>
+                <Link to="/staff-login" className="link-no-decor text-secondary">Staff Login</Link>
               </div>
             </Col>
 

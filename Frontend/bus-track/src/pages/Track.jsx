@@ -2,7 +2,6 @@ import React from 'react';
 import { Container, Row, Col, Button, Badge, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
-
 import logo from '../assets/Images/Bus-track-logo.svg';
 import clock from '../assets/Images/clock.svg';
 import crowd from '../assets/Images/crowd.svg';
@@ -16,7 +15,7 @@ import commuter from '../assets/Images/commuter.svg';
 
 const Track = () => {
   return (
-    <div className="bg-offwhite min-vh-100">
+    <div className=" min-vh-100" style={{ backgroundColor: '#e8e5e5' }}>
       <div className="top-border-line"></div>
 
       <Container fluid className="px-5 py-3">
@@ -116,7 +115,7 @@ const Track = () => {
                     </div>
                   </div>
 
-                  <Button as={Link} to="/routes" variant="dark" className="w-100 py-3 rounded-3 fw-bold fs-5 font-poppins">
+                  <Button as={Link} to="/tracker-govt" variant="dark" className="w-100 py-3 rounded-3 fw-bold fs-5 font-poppins">
                     I'm Travelling &rarr; View Buses
                   </Button>
                 </Card.Body>
@@ -180,7 +179,7 @@ const Track = () => {
                     </div>
                   </div>
 
-                  <Button as={Link} to="/" className="btn-custom-red w-100 py-3 rounded-3 fw-bold fs-5 font-poppins">
+                  <Button as={Link} to="/tracker-govt" className="btn btn-danger w-100 py-3 rounded-3 fw-bold fs-5 font-poppins">
                     I'm On The Bus &rarr; Share Location
                   </Button>
                 </Card.Body>
