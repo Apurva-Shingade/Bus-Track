@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
-import { Container, Row, Col, Card, Form, Button, Badge, Spinner } from 'react-bootstrap';
+import Container from 'react-bootstrap/Container';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
+import Card from 'react-bootstrap/Card';
+import Form from 'react-bootstrap/Form';
+import Button from 'react-bootstrap/Button';
+import Badge from 'react-bootstrap/Badge';
+import Spinner from 'react-bootstrap/Spinner';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 
 const Routes = () => {
   const [boarding, setBoarding] = useState('');
@@ -9,25 +17,27 @@ const Routes = () => {
   const [buses, setBuses] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const handleSearch = async (e) => {
+  const handleSearch = (e) => {
     e.preventDefault();
     if (boarding && destination) {
       setLoading(true);
       setShowResults(true);
-      
-      try {
-        // Fetch from backend API
-        const response = await fetch(`http://localhost:5000/api/routes?boarding=${boarding}&destination=${destination}`);
-        const result = await response.json();
-        
-        if (result.success) {
-          setBuses(result.data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch routes", error);
-      } finally {
-        setLoading(false);
-      }
+
+      axios.get(`http://localhost:5000/api/routes?boarding=${boarding}&destination=${destination}`)
+        .then((res) => {
+          if (res.data.success) {
+            setBuses(res.data.data);
+          } else {
+            setBuses([]);
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to fetch routes:", err);
+          setBuses([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     }
   };
 
