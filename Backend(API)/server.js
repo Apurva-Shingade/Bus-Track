@@ -1,43 +1,24 @@
-// JSON -> JavaScript Object Notation
-
-const express = require("express");
-const cors = require("cors");
-const mongoose = require("mongoose");
+const express = require('express');
+const cors = require('cors');
+const mongoose = require('mongoose'); // Add Mongoose
 
 const app = express();
 
 // Middleware
-app.use(express.json());
 app.use(cors());
+app.use(express.json()); // Allows us to parse JSON bodies (needed for POST requests)
 
 // MongoDB Connection
-mongoose.connect("mongodb://localhost:27017/IMT2026")
-  .then(() => {
-    console.log("MongoDB Connected Successfully");
-  })
-  .catch((err) => {
-    console.log("MongoDB Connection Failed");
-    console.log(err.message);
-  });
+const MONGO_URI = 'mongodb://127.0.0.1:27017/BusTrackDB'; // Connecting to local MongoDB
 
-// Multer
-app.use("/uploads", express.static("uploads"));
+mongoose.connect(MONGO_URI)
+  .then(() => console.log('✅ MongoDB Connected Successfully to BusTrackDB'))
+  .catch((err) => console.log('❌ MongoDB Connection Failed:', err));
 
-// Routes
-const studentRoute = require("./Route/studentRoute");
-app.use("/", studentRoute);
+// Mount Routes
+app.use('/api/routes', require('./Route/busRoutes'));
+app.use('/api/admin', require('./Route/adminRoutes'));
 
-const authRoute = require("./Route/uthRoute");
-app.use("/", authRoute);
-
-// Default API
-app.get("/", (req, res) => {
-  res.send("MongoDB Database Connected....!");
-});
-
-// Server
-const PORT = 8080;
-
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-}); 
+// Start Server
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));

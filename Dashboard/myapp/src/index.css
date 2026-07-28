@@ -1,0 +1,177 @@
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Typography & Fonts */
+.font-inter { font-family: 'Inter', sans-serif; }
+.font-poppins { font-family: 'Poppins', sans-serif; }
+.font-georgia, .text-georgia { font-family: Georgia, serif; }
+
+.heading-title { font-size: 2.5rem; letter-spacing: -0.5px; }
+
+/* Text Sizing Utilities */
+.text-huge { font-size: 2.5rem; }
+.text-095 { font-size: 0.95rem; }
+.text-090 { font-size: 0.90rem; }
+.text-085 { font-size: 0.85rem; }
+.text-080 { font-size: 0.8rem; }
+.text-075 { font-size: 0.75rem; }
+.text-070 { font-size: 0.7rem; }
+.text-065 { font-size: 0.65rem; }
+.text-060 { font-size: 0.6rem; }
+.ls-1 { letter-spacing: 1px; }
+.ls-05 { letter-spacing: 0.5px; }
+.line-height-1 { line-height: 1; }
+
+/* Colors */
+.text-warning-custom { color: #fbbf24; }
+.text-danger-custom { color: #ef4444; }
+.text-success-custom { color: #22c55e; }
+
+/* ==========================================
+   ADMIN PORTAL SPECIFIC UI (From image_34aed8.png)
+   ========================================== */
+
+/* Navbar & Background */
+.admin-dashboard-bg {
+  background-color: #f4f6f8; 
+}
+
+.admin-navbar-light {
+  background-color: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+  height: 70px;
+  position: sticky; 
+  top: 0; 
+  z-index: 1050; 
+}
+
+.admin-brand-text {
+  color: #ef4444;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+}
+
+/* Admin Navigation Links */
+.admin-nav-link {
+  color: #64748b;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.admin-nav-link:hover {
+  color: #0f172a;
+  background-color: #f8fafc;
+}
+
+.admin-nav-link.active {
+  color: #ef4444;
+  background-color: #fce8e8;
+}
+
+/* Admin Profile Pill */
+.admin-profile-pill {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #cbd5e1;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.admin-profile-pill:hover {
+  background-color: #f1f5f9;
+  color: #94a3b8;
+}
+
+.admin-avatar-circle {
+  width: 28px;
+  height: 28px;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-size: 0.8rem;
+}
+
+/* Dashboard Cards */
+.admin-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+/* Metric Icon Wrappers */
+.metric-icon-wrapper {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metric-bg-red { background-color: #fce8e8; }
+.metric-bg-blue { background-color: #eef2ff; }
+.metric-bg-green { background-color: #f0fdf4; }
+.metric-bg-orange { background-color: #fffbeb; }
+
+/* Icon image sizing */
+.metric-img-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+/* Trends */
+.trend-up {
+  color: #10b981;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.trend-down {
+  color: #ef4444;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* Map Area */
+.admin-map-area {
+  background-color: #f8fafc;
+  border: 1px solid #f1f5f9;
+  min-height: 350px;
+}
+
+/* Approval Buttons */
+.btn-approval-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+}
+.icon-approval-img {
+  width: 14px;
+  height: 14px;
+  filter: brightness(0) invert(1);
+}
+
+/* Legend dots */
+.legend-dot {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.color-staff { color: #ef4444; }
+.color-crowd { color: #3b82f6; }
+.color-hardware { color: #94a3b8; }
+
+/* Generic Margins/Paddings */
+.gap-half { gap: 0.25rem; }
