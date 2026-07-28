@@ -36,7 +36,7 @@ const LiveTrackerGovt = () => {
           <Button variant="dark" className="rounded-pill px-4 py-1 text-085 font-poppins border-0">
             Government Buses
           </Button>
-          <Button as={Link} to="/tracker-private" variant="light" className="rounded-pill px-4 py-1 text-085 font-poppins border-0 text-secondary link-no-decor">
+          <Button as={Link} to="/tracker-private" variant="light" className="rounded-pill px-4 py-1 text-085 font-poppins border-0 text-secondary link-no-decor ">
             Private Buses
           </Button>
         </div>

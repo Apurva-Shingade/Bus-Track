@@ -21,7 +21,7 @@ const AdminLogin = () => {
         >
 
           <div className="text-center mb-5">
-            {/* ADJUSTED LOGO CONTAINER - Added inline style for custom size */}
+            {/* ADJUSTED LOGO CONTAINER */}
             <div 
               className="login-logo-circle mx-auto d-flex align-items-center justify-content-center mb-3 bg-secondary bg-opacity-10 rounded-circle"
               style={{ width: '140px', height: '140px' }} 
@@ -30,7 +30,7 @@ const AdminLogin = () => {
                 <img
                   src={admin}
                   alt="System Configuration"
-                  style={{ width: '100px', height: '100px', objectFit: 'contain' }} // Increased size here
+                  style={{ width: '100px', height: '100px', objectFit: 'contain' }}
                 />
               </span>
             </div>
@@ -57,7 +57,7 @@ const AdminLogin = () => {
                   <img
                     src={management}
                     alt="System Configuration"
-                    className="feature-image"
+                    style={{ width: '36px', height: '36px', objectFit: 'contain' }}
                   />
                 </div>
                 <div>
@@ -78,7 +78,7 @@ const AdminLogin = () => {
                   <img
                     src={staff}
                     alt="User Management"
-                    className="feature-image"
+                    style={{ width: '36px', height: '36px', objectFit: 'contain' }}
                   />
                 </div>
                 <div>
@@ -99,7 +99,7 @@ const AdminLogin = () => {
                   <img
                     src={reports}
                     alt="Analytics"
-                    className="feature-image"
+                    style={{ width: '36px', height: '36px', objectFit: 'contain' }}
                   />
                 </div>
                 <div>
@@ -151,11 +151,13 @@ const AdminLogin = () => {
             {/* Alert Banner */}
             <Card className="p-3 mb-4 alert-banner-red border-0">
               <Card.Body className="d-flex align-items-center p-0">
-                <span className="offer-icon fs-4 me-3"> <img
+                <span className="offer-icon fs-4 me-3"> 
+                  <img
                     src={bell}
-                    alt="Analytics"
-                    className="feature-image"
-                  /></span>
+                    alt="Alert"
+                    style={{ width: '28px', height: '28px', objectFit: 'contain' }}
+                  />
+                </span>
                 <div>
                   <div className="offer-title font-poppins text-danger-custom">
                     Restricted Access
@@ -235,7 +237,7 @@ const AdminLogin = () => {
               </Form.Group>
 
               {/* Submit Button */}
-              <Button as={Link} to="/" className="w-100 py-3 mb-4 btn-custom-red font-poppins text-white border-0 rounded-3 shadow-sm">
+              <Button as={Link} to="/admin-dashboard" className="w-100 py-3 mb-4 btn-custom-red font-poppins text-white border-0 rounded-3 shadow-sm">
                 Sign In to Admin Portal &rarr;
               </Button>
 

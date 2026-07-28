@@ -84,7 +84,7 @@ const Home = () => {
 
             {/* ANIMATED BUS BANNER CONTAINER */}
             <Col lg={6} md={12} className="d-flex flex-column align-items-center justify-content-center mt-5 mt-lg-0">
-            <div className="w-100 position-relative" style={{ maxWidth: '480px' }}>
+              <div className="w-100 position-relative" style={{ maxWidth: '480px' }}>
                 <img src={bannerImg} alt="Bus Vector Art" className="img-fluid d-block w-100" />
               </div>
             </Col>
@@ -144,7 +144,7 @@ const Home = () => {
               &rsaquo;
             </Col>
 
-            <Col lg={3} md={12}className="mb-4 lg-mb-0">
+            <Col lg={3} md={12} className="mb-4 lg-mb-0">
               <Card className="custom-card p-4 h-100">
                 <Card.Body className="p-0">
                   <div className="icon-circle bg-danger text-white fw-bold mb-4" style={{ width: '32px', height: '32px' }}>
@@ -179,7 +179,7 @@ const Home = () => {
             <Col lg={6} md={12}>
               <div className="p-4 mb-4 d-flex align-items-start custom-card">
                 <div className="me-3 icon-circle" style={{ width: '40px', height: '40px' }}>
-                  <img src={track} alt="track" style={{ width: '22px', height: '22px', objectFit: 'contain' }}/>
+                  <img src={track} alt="track" style={{ width: '36px', height: '36px', objectFit: 'contain' }}/>
                 </div>
                 <div>
                   <h5 className="fw-bold text-dark mb-1">Live Bus Tracking</h5>
@@ -192,7 +192,7 @@ const Home = () => {
 
               <div className="p-4 mb-4 d-flex align-items-start custom-card">
                 <div className="me-3 icon-circle" style={{ width: '40px', height: '40px' }}>
-                   <img src={points} alt="points" style={{ width: '22px', height: '22px', objectFit: 'contain' }}/>
+                   <img src={points} alt="points" style={{ width: '36px', height: '36px', objectFit: 'contain' }}/>
                 </div>
                 <div>
                   <h5 className="fw-bold text-dark mb-1">Transit Points Economy</h5>
@@ -205,7 +205,7 @@ const Home = () => {
 
               <div className="p-4 mb-4 mb-lg-0 d-flex align-items-start custom-card">
                 <div className="me-3 icon-circle" style={{ width: '40px', height: '40px' }}>
-                   <img src={share} alt="share" style={{ width: '22px', height: '22px', objectFit: 'contain' }}/>
+                   <img src={share} alt="share" style={{ width: '36px', height: '36px', objectFit: 'contain' }}/>
                 </div>
                 <div>
                   <h5 className="fw-bold text-dark mb-1">WhatsApp Location Share</h5>
@@ -220,7 +220,7 @@ const Home = () => {
             <Col lg={6} md={12}>
               <div className="p-4 mb-4 d-flex align-items-start custom-card">
                 <div className="me-3 icon-circle" style={{ width: '40px', height: '40px' }}>
-                   <img src={clock} alt="clock" style={{ width: '22px', height: '22px', objectFit: 'contain' }}/>
+                   <img src={clock} alt="clock" style={{ width: '36px', height: '36px', objectFit: 'contain' }}/>
                 </div>
                 <div>
                   <h5 className="fw-bold text-dark mb-1">Smart ETA Prediction</h5>
@@ -233,7 +233,7 @@ const Home = () => {
 
               <div className="p-4 mb-4 d-flex align-items-start custom-card">
                 <div className="me-3 icon-circle" style={{ width: '40px', height: '40px' }}>
-                   <img src={crowd} alt="crowd" style={{ width: '22px', height: '22px', objectFit: 'contain' }}/>
+                   <img src={crowd} alt="crowd" style={{ width: '36px', height: '36px', objectFit: 'contain' }}/>
                 </div>
                 <div>
                   <h5 className="fw-bold text-dark mb-1">Crowd Status Reports</h5>
@@ -246,7 +246,7 @@ const Home = () => {
 
               <div className="p-4 d-flex align-items-start custom-card">
                 <div className="me-3 icon-circle" style={{ width: '40px', height: '40px' }}>
-                   <img src={explore} alt="explore" style={{ width: '22px', height: '22px', objectFit: 'contain' }}/>
+                   <img src={explore} alt="explore" style={{ width: '36px', height: '36px', objectFit: 'contain' }}/>
                 </div>
                 <div>
                   <h5 className="fw-bold text-dark mb-1">Route & Schedule Explorer</h5>
@@ -342,7 +342,8 @@ const Home = () => {
             <span className="text-danger fw-bolder text-georgia" style={{ fontSize: '0.85rem', letterSpacing: '0.5px' }}>
               DATA QUALITY
             </span>
- <h2 className="fw-bolder text-dark mt-1 mb-2" style={{ fontSize: '2.5rem', letterSpacing: '-0.5px' }}>              Three-tier GPS accuracy.
+            <h2 className="fw-bolder text-dark mt-1 mb-2" style={{ fontSize: '2.5rem', letterSpacing: '-0.5px' }}>
+              Three-tier GPS accuracy.
             </h2>
             <p className="text-secondary text-georgia fs-5">
               BUS TRACK intelligently blends multiple data sources for the most accurate position.
@@ -351,7 +352,7 @@ const Home = () => {
 
           <Row>
             <Col lg={4} md={12} className="mb-4 lg-mb-0">
-              <Card className="custom-card p-4 text-center h-100" style={{ borderTop: '4px solid #2563eb' }}>
+              <Card className="custom-card p-4 text-center h-100" style={{ borderTop: '4px solid #d8473a' }}>
                 <Card.Body className="p-0 position-relative">
                   <Badge style={{ backgroundColor: '#dbeafe', color: '#f9f9fa', position: 'absolute', top: '-10px', right: '-10px' }}>TIER 1</Badge>
                   <div className="fs-1 mt-4 mb-3">
@@ -367,7 +368,7 @@ const Home = () => {
             </Col>
 
             <Col lg={4} md={12} className="mb-4 lg-mb-0">
-              <Card className="custom-card p-4 text-center h-100" style={{ borderTop: '4px solid #16a34a' }}>
+              <Card className="custom-card p-4 text-center h-100" style={{ borderTop: '4px solid #d8473a' }}>
                 <Card.Body className="p-0 position-relative">
                   <Badge style={{ backgroundColor: '#dcfce7', color: '#f2f7f4', position: 'absolute', top: '-10px', right: '-10px' }}>TIER 2</Badge>
                   <div className="fs-1 mt-4 mb-3">
@@ -383,7 +384,7 @@ const Home = () => {
             </Col>
 
             <Col lg={4} md={12} className="mb-4 lg-mb-0">
-              <Card className="custom-card p-4 text-center h-100" style={{ borderTop: '4px solid #7c3aed' }}>
+              <Card className="custom-card p-4 text-center h-100" style={{ borderTop: '4px solid #d8473a' }}>
                 <Card.Body className="p-0 position-relative">
                   <Badge style={{ backgroundColor: '#f3e8ff', color: '#eeebf3', position: 'absolute', top: '-10px', right: '-10px' }}>TIER 3</Badge>
                   <div className="fs-1 mt-4 mb-3">

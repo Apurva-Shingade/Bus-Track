@@ -119,7 +119,7 @@ const AccountDashboard = () => {
           <Button 
             as={Link} 
             to="/login" 
-            className="btn-custom-red w-100 py-3 font-poppins fw-bold rounded-4 shadow-sm text-white border-0"
+            className="btn-custom-red w-40  font-poppins fw-bold rounded-4 shadow-sm text-white border-0" style={{ marginLeft: '350px' }}
           >
             Sign Out / Switch Account
           </Button>

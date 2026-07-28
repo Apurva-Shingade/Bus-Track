@@ -1,5 +1,5 @@
 import React from 'react';
-import { Container, Row, Col, Form, Button, Card, ProgressBar } from 'react-bootstrap';
+import { Container, Row, Col, Form, Button, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
 // Using local SVG asset for Commuter
@@ -73,15 +73,6 @@ const UserRegistration = () => {
             <div className="text-center mb-4">
               <h2 className="sign-in-title font-poppins fs-2">Create Account</h2>
               <p className="sign-in-subtitle font-inter text-085">Sign up today and get 5 free transit passes</p>
-            </div>
-
-            {/* Progress Bar Header */}
-            <div className="mb-4">
-              <div className="d-flex justify-content-between align-items-center mb-1">
-                <span className="text-danger-custom fw-bold font-poppins text-075">Step 1 of 3</span>
-                <span className="text-secondary font-inter text-075">Personal Details</span>
-              </div>
-              <ProgressBar now={33} variant="danger" className="h-4" />
             </div>
 
             <Form>
@@ -181,7 +172,7 @@ const UserRegistration = () => {
                 Create Account &rarr;
               </Button>
 
-              {/* FIXED: Sign In Link routes to /admin-login */}
+              {/* Sign In Link */}
               <div className="text-center mb-4 font-georgia">
                 <span className="text-secondary text-085">Already have an account? </span>
                 <br />
@@ -190,7 +181,7 @@ const UserRegistration = () => {
                 </Link>
               </div>
 
-              {/* FIXED: Switch to Staff Link routes to /staff-registration */}
+              {/* Switch to Staff Link */}
               <div className="text-center pt-3 border-top font-inter">
                 <span className="text-secondary text-085">Are you an MSRTC or Private Fleet staff member? </span>
                 <Link to="/staff-registration" className="text-danger-custom fw-bold link-no-decor font-poppins text-085">

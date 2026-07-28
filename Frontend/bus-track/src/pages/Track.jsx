@@ -75,8 +75,8 @@ const Track = () => {
 
                   <div className="text-start mb-5">
                     <div className="d-flex align-items-start mb-4">
-                      <div className="icon-circle me-3 mt-1">
-                        <img src={track} alt="Track" className="icon-sm" />
+                      <div className="me-3 mt-1 d-flex align-items-center justify-content-center">
+                        <img src={track} alt="Track" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                       </div>
                       <div>
                         <div className="fw-bold text-dark text-095 font-inter">View Live Bus Locations</div>
@@ -85,8 +85,8 @@ const Track = () => {
                     </div>
 
                     <div className="d-flex align-items-start mb-4">
-                      <div className="icon-circle me-3 mt-1">
-                        <img src={clock} alt="Clock" className="icon-sm" />
+                      <div className="me-3 mt-1 d-flex align-items-center justify-content-center">
+                        <img src={clock} alt="Clock" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                       </div>
                       <div>
                         <div className="fw-bold text-dark text-095 font-inter">Get Real-Time ETA</div>
@@ -95,8 +95,8 @@ const Track = () => {
                     </div>
 
                     <div className="d-flex align-items-start mb-4">
-                      <div className="icon-circle me-3 mt-1">
-                        <img src={gps} alt="Alerts" className="icon-sm" />
+                      <div className="me-3 mt-1 d-flex align-items-center justify-content-center">
+                        <img src={gps} alt="Alerts" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                       </div>
                       <div>
                         <div className="fw-bold text-dark text-095 font-inter">Set Arrival Alerts</div>
@@ -105,8 +105,8 @@ const Track = () => {
                     </div>
 
                     <div className="d-flex align-items-start">
-                      <div className="icon-circle me-3 mt-1">
-                        <img src={explore} alt="Search" className="icon-sm" />
+                      <div className="me-3 mt-1 d-flex align-items-center justify-content-center">
+                        <img src={explore} alt="Search" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                       </div>
                       <div>
                         <div className="fw-bold text-dark text-095 font-inter">Search Any Route</div>
@@ -139,8 +139,8 @@ const Track = () => {
 
                   <div className="text-start mb-5">
                     <div className="d-flex align-items-start mb-4">
-                      <div className="icon-circle me-3 mt-1">
-                        <img src={gps} alt="Location" className="icon-sm" />
+                      <div className="me-3 mt-1 d-flex align-items-center justify-content-center">
+                        <img src={gps} alt="Location" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                       </div>
                       <div>
                         <div className="fw-bold text-dark text-095 font-inter">Share Live Location</div>
@@ -149,8 +149,8 @@ const Track = () => {
                     </div>
 
                     <div className="d-flex align-items-start mb-4">
-                      <div className="icon-circle me-3 mt-1">
-                        <img src={points} alt="Points" className="icon-sm" />
+                      <div className="me-3 mt-1 d-flex align-items-center justify-content-center">
+                        <img src={points} alt="Points" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                       </div>
                       <div>
                         <div className="fw-bold text-dark text-095 font-inter">Earn Transit Points</div>
@@ -159,8 +159,8 @@ const Track = () => {
                     </div>
 
                     <div className="d-flex align-items-start mb-4">
-                      <div className="icon-circle me-3 mt-1">
-                        <img src={crowd} alt="Crowd" className="icon-sm" />
+                      <div className="me-3 mt-1 d-flex align-items-center justify-content-center">
+                        <img src={crowd} alt="Crowd" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                       </div>
                       <div>
                         <div className="fw-bold text-dark text-095 font-inter">Help Other Commuters</div>
@@ -169,8 +169,8 @@ const Track = () => {
                     </div>
 
                     <div className="d-flex align-items-start">
-                      <div className="icon-circle me-3 mt-1">
-                        <img src={share} alt="Share" className="icon-sm" />
+                      <div className="me-3 mt-1 d-flex align-items-center justify-content-center">
+                        <img src={share} alt="Share" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                       </div>
                       <div>
                         <div className="fw-bold text-dark text-095 font-inter">WhatsApp Share</div>

@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Container, Row, Col, Card, Form, Button } from "react-bootstrap";
-
 // FIXED: Using index.css instead of missing PrivateBuses.css
 import "../index.css";
+
+import gift2 from '../assets/Images/gift2.svg'; 
 
 const PrivateBuses = () => {
   const location = useLocation();
@@ -73,7 +74,7 @@ const PrivateBuses = () => {
 
               {/* Reward Box */}
               <div className="bg-warning bg-opacity-25 border border-warning rounded-3 p-3 text-dark font-inter">
-                <div className="fw-bold mb-1">⚡ Infinite Scalability Reward Activated</div>
+                <div className="fw-bold mb-1">  <img src={gift2} alt="share" style={{ width: '16px', height: '16px', objectFit: 'contain' }}/>  Infinite Scalability Reward Activated</div>
                 <div className="text-085">Declaring 'Travelling' and broadcasting GPS points replaces expensive infrastructure hardware. You will gain <strong>20 Points.</strong></div>
               </div>
             </Form>

@@ -12,16 +12,20 @@ import Track from "./pages/Track";
 // Auth & Registration Pages
 import UserRegistration from "./pages/UserRegistration";
 import StaffRegistration from "./pages/StaffRegistration";
+import UserLogin from "./pages/UserLogin";
+import StaffLogin from "./pages/StaffLogin";
 import AdminLogin from "./pages/AdminLogin";
 
 // Tracking & Booking Pages
 import LiveTrackerGovt from "./pages/LiveTrackerGovt";
 import LiveTrackerPrivate from "./pages/LiveTrackerPrivate";
-// import PrivateBooking from "./pages/PrivateBooking";
+import PrivateBooking from "./pages/PrivateBooking";
 import PassengerDetails from "./pages/PassengerDetails";
 
 // Account & Dashboard Sub-Pages
 import AccountDashboard from "./pages/AccountDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import StaffDashboard from "./pages/StaffDashboard"; // <-- NEW IMPORT
 import EditProfile from "./pages/EditProfile";
 import TransitWallet from "./pages/TransitWallet";
 import FeedbackSupport from "./pages/FeedbackSupport";
@@ -54,25 +58,26 @@ function App() {
         <Route path="/track" element={<Track />} />
 
         {/* User & Staff Authentication */}
-        {/* FIXED: All Login paths now correctly point to AdminLogin! */}
-        <Route path="/login" element={<AdminLogin />} />
+        <Route path="/login" element={<UserLogin />} />
+        <Route path="/staff-login" element={<StaffLogin />} /> 
         <Route path="/admin-login" element={<AdminLogin />} />
-        <Route path="/staff-login" element={<AdminLogin />} /> 
         
         {/* Registration Paths */}
         <Route path="/signup" element={<UserRegistration />} />
         <Route path="/staff-registration" element={<StaffRegistration />} />
 
         {/* Live GPS Trackers & Booking */}
-        {/* <Route path="/book-bus" element={<PrivateBooking />} />  */}
+        <Route path="/book-bus" element={<PrivateBooking />} /> 
         <Route path="/live-tracker" element={<LiveTrackerGovt />} />
         <Route path="/tracker-govt" element={<LiveTrackerGovt />} />
         <Route path="/tracker-private" element={<LiveTrackerPrivate />} />
         <Route path="/private-buses" element={<PassengerDetails />} />
         <Route path="/checkout" element={<PassengerDetails />} />
 
-        {/* Account & Sub-Pages */}
+        {/* Account & Dashboards */}
         <Route path="/account" element={<AccountDashboard />} />
+        <Route path="/admin-dashboard" element={<AdminDashboard />} />
+        <Route path="/staff-dashboard" element={<StaffDashboard />} /> {/* <-- NEW ROUTE */}
         <Route path="/edit-profile" element={<EditProfile />} />
         <Route path="/wallet" element={<TransitWallet />} />
         <Route path="/feedback" element={<FeedbackSupport />} />

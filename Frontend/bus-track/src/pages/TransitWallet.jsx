@@ -33,15 +33,11 @@ const TransitWallet = () => {
           <Col xs={12}>
             <Card className="bg-dark text-white rounded-4 border-0 shadow-sm overflow-hidden">
               <Card.Body className="p-4 p-lg-5 position-relative">
-                {/* Background decorative image */}
-                <div className="position-absolute top-0 end-0 opacity-10 pe-4 pt-4">
-                  <img src={wallet} alt="Wallet Decorative" style={{ width: '80px', height: '80px', filter: 'brightness(0) invert(1)' }} />
-                </div>
                 
                 <Row className="align-items-center">
                   <Col md={7} className="mb-4 mb-md-0">
                     <div className="d-flex align-items-center gap-2 mb-2">
-                      <img src={wallet} alt="Wallet Icon" style={{ width: '20px', height: '20px', filter: 'brightness(0) invert(0.8)' }} />
+                      <img src={wallet} alt="Wallet Icon" style={{ width: '36px', height: '36px', objectFit: 'contain', filter: 'brightness(0) invert(0.8)' }} />
                       <div className="font-poppins text-075 text-light opacity-75 ls-1">AVAILABLE BALANCE</div>
                     </div>
                     <div className="d-flex align-items-baseline gap-2 mb-2">
@@ -49,7 +45,7 @@ const TransitWallet = () => {
                       <span className="font-poppins text-warning-custom fw-bold fs-4">PTS</span>
                     </div>
                     <div className="font-inter text-success-custom fw-bold text-090 d-flex align-items-center gap-2">
-                      <img src={points} alt="Passes" style={{ width: '18px', height: '18px' }} />
+                      <img src={points} alt="Passes" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                       <span>Equivalent to 4 standard travel passes</span>
                     </div>
                   </Col>
@@ -57,7 +53,7 @@ const TransitWallet = () => {
                   <Col md={5} className="text-md-end">
                     <div className="d-flex flex-column gap-3 align-items-md-end">
                       <Button className="btn-custom-red border-0 font-poppins fw-bold px-4 py-3 rounded-3 shadow-sm w-100 w-md-auto d-flex align-items-center justify-content-center gap-2">
-                        <img src={points} alt="Redeem" style={{ width: '18px', height: '18px', filter: 'brightness(0) invert(1)' }} />
+                        <img src={points} alt="Redeem" style={{ width: '36px', height: '36px', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
                         Redeem for Pass
                       </Button>
                       <Button variant="outline-light" className="font-poppins fw-bold px-4 py-2 rounded-3 w-100 w-md-auto">
@@ -74,7 +70,7 @@ const TransitWallet = () => {
           <Col md={6}>
             <Card className="border-0 shadow-sm rounded-4 p-4 h-100">
               <h6 className="font-poppins fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                <img src={track} alt="Earn Points" style={{ width: '22px', height: '22px' }} />
+                <img src={track} alt="Earn Points" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                 <span>How to earn points</span>
               </h6>
               <ul className="list-unstyled font-inter text-secondary text-085 m-0 d-flex flex-column gap-3">
@@ -98,7 +94,7 @@ const TransitWallet = () => {
           <Col md={6}>
             <Card className="border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
               <h6 className="font-poppins fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                <img src={wallet} alt="Using Wallet" style={{ width: '22px', height: '22px' }} />
+                <img src={wallet} alt="Using Wallet" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                 <span>Using your wallet</span>
               </h6>
               <ul className="list-unstyled font-inter text-secondary text-085 m-0 d-flex flex-column gap-3 mb-4">
@@ -112,7 +108,7 @@ const TransitWallet = () => {
                 </li>
               </ul>
               <Button as={Link} to="/track" variant="light" className="w-100 mt-auto pt-3 pb-2 font-poppins text-080 fw-bold text-secondary rounded-3 d-flex align-items-center justify-content-center gap-2">
-                <img src={track} alt="Start Tracking" style={{ width: '16px', height: '16px' }} />
+                <img src={track} alt="Start Tracking" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                 Start Tracking to Earn &rarr;
               </Button>
             </Card>
@@ -123,7 +119,7 @@ const TransitWallet = () => {
             <Card className="border-0 shadow-sm rounded-4 p-4 p-lg-5 mt-2">
               <div className="d-flex justify-content-between align-items-center mb-4">
                 <div className="d-flex align-items-center gap-2">
-                  <img src={clock} alt="History" style={{ width: '22px', height: '22px' }} />
+                  <img src={clock} alt="History" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                   <h5 className="font-poppins fw-bold text-dark m-0">Recent Transactions</h5>
                 </div>
                 <Button variant="link" className="text-secondary text-decoration-none font-poppins text-080 fw-bold p-0">
@@ -136,8 +132,8 @@ const TransitWallet = () => {
                 {/* Transaction Item 1 */}
                 <div className="transaction-item p-3 border border-light rounded-3 d-flex justify-content-between align-items-center transition-all bg-white">
                   <div className="d-flex align-items-center gap-3">
-                    <div className="transaction-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style={{ width: '40px', height: '40px' }}>
-                      <img src={track} alt="GPS Rebate" style={{ width: '20px', height: '20px' }} />
+                    <div className="transaction-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style={{ width: '48px', height: '48px' }}>
+                      <img src={track} alt="GPS Rebate" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                     </div>
                     <div>
                       <div className="font-poppins fw-bold text-dark text-090 mb-1">Crowdsourcing GPS Rebate</div>
@@ -153,8 +149,8 @@ const TransitWallet = () => {
                 {/* Transaction Item 2 */}
                 <div className="transaction-item p-3 border border-light rounded-3 d-flex justify-content-between align-items-center transition-all bg-white">
                   <div className="d-flex align-items-center gap-3">
-                    <div className="transaction-icon bg-danger bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style={{ width: '40px', height: '40px' }}>
-                      <img src={share} alt="Ticket Redemption" style={{ width: '20px', height: '20px' }} />
+                    <div className="transaction-icon bg-danger bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style={{ width: '48px', height: '48px' }}>
+                      <img src={share} alt="Ticket Redemption" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                     </div>
                     <div>
                       <div className="font-poppins fw-bold text-dark text-090 mb-1">Private Bus Ticket Redemption</div>
@@ -170,8 +166,8 @@ const TransitWallet = () => {
                 {/* Transaction Item 3 */}
                 <div className="transaction-item p-3 border border-light rounded-3 d-flex justify-content-between align-items-center transition-all bg-white">
                   <div className="d-flex align-items-center gap-3">
-                    <div className="transaction-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style={{ width: '40px', height: '40px' }}>
-                      <img src={crowd} alt="Crowd Reporting" style={{ width: '20px', height: '20px' }} />
+                    <div className="transaction-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style={{ width: '48px', height: '48px' }}>
+                      <img src={crowd} alt="Crowd Reporting" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                     </div>
                     <div>
                       <div className="font-poppins fw-bold text-dark text-090 mb-1">Crowd Level Reporting Bonus</div>
