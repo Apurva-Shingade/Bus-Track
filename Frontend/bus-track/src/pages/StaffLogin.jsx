@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from "react";
 import { Container, Row, Col, Form, Button, Card } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 import staff from "../assets/Images/staff.svg";
 import explore from "../assets/Images/explore.svg";
@@ -10,6 +11,29 @@ import crowd from "../assets/Images/crowd.svg";
 import '../index.css';
 
 const StaffLogin = () => {
+
+     const navigate = useNavigate();
+     
+     const [staffId, setStaffId] = useState("");
+     const [password, setPassword] = useState("");
+
+     const handleLogin = async () => {
+  try {
+    const res = await axios.post(
+      "http://localhost:5000/api/staff/login",
+      {
+        staffId,
+        password,
+      }
+    );
+
+    alert(res.data.message);
+
+    navigate("/staff-portal");
+  } catch (error) {
+    alert(error.response?.data?.message || "Login Failed");
+  }
+};
   return (
     <Container fluid className="user-login-page p-0">
       <Row className="g-0 min-vh-100 w-100">
@@ -84,17 +108,25 @@ const StaffLogin = () => {
             <Form>
               <Form.Group className="mb-4">
                 <Form.Label className="font-poppins text-075 fw-bold text-secondary">STAFF ID</Form.Label>
-                <Form.Control type="text" placeholder="Enter your staff ID (e.g. BT-2024-001)" className="border shadow-none py-2 px-3 font-inter w-100 rounded-3" />
+                <Form.Control
+  type="text"
+  placeholder="Enter your staff ID (e.g. BT-2024-001)"
+  value={staffId}
+  onChange={(e) => setStaffId(e.target.value)}
+  className="border shadow-none py-2 px-3 font-inter w-100 rounded-3"
+/>
               </Form.Group>
 
               <Form.Group className="mb-4">
                 <Form.Label className="font-poppins text-075 fw-bold text-secondary">PASSWORD</Form.Label>
                 <div className="d-flex align-items-center border rounded-3 overflow-hidden px-2">
-                  <Form.Control 
-                    type="password" 
-                    placeholder="••••••••••••" 
-                    className="border-0 shadow-none py-2 px-2 font-inter w-100"
-                  />
+                  <Form.Control
+  type="password"
+  placeholder="••••••••••••"
+  value={password}
+  onChange={(e) => setPassword(e.target.value)}
+  className="border-0 shadow-none py-2 px-2 font-inter w-100"
+/>
                   <Button variant="link" className="text-secondary text-decoration-none font-poppins text-085 fw-bold p-0 pe-2">
                     Show
                   </Button>
@@ -106,9 +138,12 @@ const StaffLogin = () => {
                 <a href="#forgot" className="font-poppins text-danger text-decoration-none text-080 fw-bold">Forgot password?</a>
               </div>
 
-              <Button as={Link} to="/staff-dashboard" className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3 fw-bold">
-                Sign In to Staff Portal &rarr;
-              </Button>
+             <Button
+  onClick={handleLogin}
+  className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3 fw-bold"
+>
+  Sign In to Staff Portal &rarr;
+</Button>
 
               <div className="position-relative text-center mb-4">
                 <hr className="text-secondary opacity-25" />
