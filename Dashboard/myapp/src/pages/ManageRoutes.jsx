@@ -68,7 +68,7 @@ const ManageRoutes = () => {
   };
 
   return (
-    <Container fluid className="py-4 px-4 px-lg-5 min-vh-100 admin-dashboard-bg">
+    <Container fluid className="py-4 px-4 px-lg-5 min-vh-100 " style={{ backgroundColor: '#e8e5e5' }}>
       <div className="mb-4 d-flex justify-content-between align-items-center">
         <div>
           <h3 className="font-poppins fw-bolder text-dark mb-0">Manage Routes</h3>
