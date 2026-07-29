@@ -125,19 +125,6 @@ const UserRegistration = () => {
                 </Col>
               </Row>
 
-              {/* Password Strength Meter */}
-              <div className="d-flex align-items-center justify-content-between mb-4">
-                <div className="d-flex align-items-center gap-2 flex-grow-1 me-3">
-                  <small className="text-secondary font-georgia text-070">Password strength:</small>
-                  <div className="d-flex gap-1 flex-grow-1 max-w-200">
-                    <div className="strength-bar bg-danger flex-grow-1"></div>
-                    <div className="strength-bar bg-light-gray flex-grow-1"></div>
-                    <div className="strength-bar bg-light-gray flex-grow-1"></div>
-                  </div>
-                </div>
-                <span className="text-danger-custom fw-bold font-inter text-070">Weak</span>
-              </div>
-
               {/* OTP Section */}
               <Form.Group className="mb-4">
                 <Form.Label className="form-label-custom font-poppins">OTP VERIFICATION</Form.Label>

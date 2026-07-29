@@ -20,6 +20,7 @@ app.use('/api/routes', require('./Route/busRoutes'));
 app.use('/api/admin', require('./Route/adminRoutes'));
 app.use('/api/user', require('./Route/userRoutes'));
 app.use('/api/staff', require('./Route/staffRoutes'));
+app.use('/api/staff-registration', require('./Route/staffRegRoutes'));
 
 // Start Server
 const PORT = process.env.PORT || 5000;
