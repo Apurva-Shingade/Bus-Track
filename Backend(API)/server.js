@@ -18,6 +18,8 @@ mongoose.connect(MONGO_URI)
 // Mount Routes
 app.use('/api/routes', require('./Route/busRoutes'));
 app.use('/api/admin', require('./Route/adminRoutes'));
+app.use('/api/user', require('./Route/userRoutes'));
+app.use('/api/staff', require('./Route/staffRoutes'));
 
 // Start Server
 const PORT = process.env.PORT || 5000;

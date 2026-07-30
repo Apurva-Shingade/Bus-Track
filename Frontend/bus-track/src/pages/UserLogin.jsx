@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Container, Row, Col, Form, Button, Card } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 import commuter from "../assets/Images/commuter.svg";
 import track from "../assets/Images/track.svg";
@@ -10,6 +11,46 @@ import points from "../assets/Images/points.svg";
 import '../index.css';
 
 const UserLogin = () => {
+  const navigate = useNavigate();
+
+const [mobile, setMobile] = useState("");
+const [otp, setOtp] = useState("");
+
+ const handleSendOTP = async () => {
+    try {
+      const res = await axios.post(
+        "http://localhost:5000/api/user/send-otp",
+        {
+          mobile,
+        }
+      );
+
+      alert(res.data.message);
+    } catch (error) {
+      alert("Failed to send OTP");
+      console.log(error);
+    }
+  };
+
+  const handleVerifyOTP = async () => {
+  try {
+    const res = await axios.post(
+      "http://localhost:5000/api/user/verify-otp",
+      {
+        mobile,
+        otp,
+      }
+    );
+
+    alert(res.data.message);
+
+    navigate("/track");
+  } catch (error) {
+    alert(error.response?.data?.message || "OTP Verification Failed");
+  }
+};
+
+
   return (
     <Container fluid className="user-login-page p-0">
       <Row className="g-0 min-vh-100 w-100">
@@ -97,7 +138,13 @@ const UserLogin = () => {
                   <div className="d-flex align-items-center justify-content-center px-3 bg-light border-end font-inter fw-bold text-dark">
                     +91
                   </div>
-                  <Form.Control type="tel" placeholder="Enter your mobile number" className="border-0 shadow-none py-2 px-3 font-inter w-100" />
+                  <Form.Control
+  type="tel"
+  placeholder="Enter your mobile number"
+  value={mobile}
+  onChange={(e) => setMobile(e.target.value)}
+  className="border-0 shadow-none py-2 px-3 font-inter w-100"
+/>
                 </div>
               </Form.Group>
 
@@ -107,22 +154,39 @@ const UserLogin = () => {
                   <a href="#resend" className="font-poppins text-danger text-decoration-none text-075 fw-bold">Resend OTP</a>
                 </div>
                 <div className="d-flex gap-2 justify-content-between">
-                  {[1, 2, 3, 4].map((i) => (
-                    <Form.Control 
-                      key={i} 
-                      type="text" 
-                      maxLength="1" 
-                      className={`text-center py-2 shadow-none otp-input font-inter rounded-3 border otp-input-lg ${i === 1 ? 'border-dark' : ''}`}
-                      defaultValue={i === 1 ? '•' : ''} 
-                    />
-                  ))}
+                 {[0, 1, 2, 3].map((i) => (
+  <Form.Control
+    key={i}
+    type="text"
+    maxLength="1"
+    value={otp[i] || ""}
+    onChange={(e) => {
+      const value = e.target.value;
+      const otpArray = otp.split("");
+      otpArray[i] = value;
+      setOtp(otpArray.join(""));
+    }}
+    className={`text-center py-2 shadow-none otp-input font-inter rounded-3 border otp-input-lg ${
+      i === 0 ? "border-dark" : ""
+    }`}
+  />
+))}
                 </div>
               </Form.Group>
 
-              <Button as={Link} to="/track" className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3 fw-bold">
-                Send OTP &rarr;
-              </Button>
+              <Button
+  onClick={handleSendOTP}
+  className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3 fw-bold"
+>
+  Send OTP &rarr;
+</Button>
 
+<Button
+  onClick={handleVerifyOTP}
+  className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3 fw-bold"
+>
+  Verify OTP
+</Button>
               <div className="position-relative text-center mb-4">
                 <hr className="text-secondary opacity-25" />
                 <span className="position-absolute top-50 start-50 translate-middle bg-white px-2 font-inter text-secondary text-075">
