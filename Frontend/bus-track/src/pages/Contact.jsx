@@ -3,7 +3,7 @@ import { Container, Row, Col, Form, Button, Alert, Spinner, Card } from 'react-b
 import { Link } from 'react-router-dom';
 
 // Using local SVG logo asset
-import logo from "../assets/Images/Bus-track-logo.svg";
+import logo from "../assets/Images/admin.svg";
 import '../index.css';
 
 const Contact = () => {

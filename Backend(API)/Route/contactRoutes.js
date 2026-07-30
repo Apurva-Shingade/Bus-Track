@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const { submitContactForm } = require('../Controller/contactController');
+const { submitContactForm, getContacts, deleteContact } = require('../Controller/contactController');
 
-// Ensure submitContactForm is a valid function
 router.post('/', submitContactForm);
+router.get('/', getContacts);
+router.delete('/:id', deleteContact);
 
-// MUST export the router instance
 module.exports = router;

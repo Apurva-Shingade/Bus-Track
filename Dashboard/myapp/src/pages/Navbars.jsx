@@ -33,15 +33,22 @@ const Navbars = () => {
           >
             Manage Routes
           </Link>
+          {/* New Contact Messages Link */}
+          <Link 
+            to="/admin-contact" 
+            className={`admin-nav-link ${location.pathname === '/admin-contact' ? 'active' : ''}`}
+          >
+            Messages
+          </Link>
         </Nav>
 
         {/* Admin Profile Pill */}
         <div className="d-flex align-items-center font-inter">
-          <Link to="/login" className="d-flex align-items-center gap-2 px-2 py-1 font-poppins text-085 fw-bold rounded-pill admin-profile-pill shadow-sm">
-            <span className="rounded-circle d-inline-flex align-items-center justify-content-center admin-avatar-circle">
+          <Link to="/login" className="d-flex align-items-center gap-2 px-2 py-1 font-poppins text-085 fw-bold rounded-pill admin-profile-pill shadow-sm text-decoration-none">
+            <span className="rounded-circle d-inline-flex align-items-center justify-content-center admin-avatar-circle bg-danger text-white">
               A
             </span>
-            System Admin
+            <span className="text-dark">System Admin</span>
           </Link>
         </div>
 

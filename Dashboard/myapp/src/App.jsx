@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Navbars from "./pages/Navbars";
 import AdminDashboard from "./pages/AdminDashboard";
 import ManageRoutes from "./pages/ManageRoutes"; 
+import AdminContact from "./pages/AdminContact"; // Import AdminContact
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -24,6 +25,7 @@ function App() {
         <Route path="/" element={<AdminDashboard />} />
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
         <Route path="/manage-routes" element={<ManageRoutes />} /> 
+        <Route path="/admin-contact" element={<AdminContact />} /> 
       </Routes>
     </BrowserRouter>
   );
