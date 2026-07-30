@@ -8,6 +8,7 @@ import Navbars from "./pages/Navbars";
 import Home from "./pages/Home";
 import RoutesPage from "./pages/Routes";
 import Track from "./pages/Track";
+import Contact from "./pages/Contact"; // <-- NEW IMPORT
 
 // Auth & Registration Pages
 import UserRegistration from "./pages/UserRegistration";
@@ -25,7 +26,7 @@ import PassengerDetails from "./pages/PassengerDetails";
 // Account & Dashboard Sub-Pages
 import AccountDashboard from "./pages/AccountDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
-import StaffDashboard from "./pages/StaffDashboard"; // <-- NEW IMPORT
+import StaffDashboard from "./pages/StaffDashboard";
 import EditProfile from "./pages/EditProfile";
 import TransitWallet from "./pages/TransitWallet";
 import FeedbackSupport from "./pages/FeedbackSupport";
@@ -56,6 +57,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/routes" element={<RoutesPage />} />
         <Route path="/track" element={<Track />} />
+        <Route path="/contact" element={<Contact />} /> {/* <-- NEW ROUTE */}
 
         {/* User & Staff Authentication */}
         <Route path="/login" element={<UserLogin />} />
@@ -77,7 +79,7 @@ function App() {
         {/* Account & Dashboards */}
         <Route path="/account" element={<AccountDashboard />} />
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
-        <Route path="/staff-dashboard" element={<StaffDashboard />} /> {/* <-- NEW ROUTE */}
+        <Route path="/staff-dashboard" element={<StaffDashboard />} />
         <Route path="/edit-profile" element={<EditProfile />} />
         <Route path="/wallet" element={<TransitWallet />} />
         <Route path="/feedback" element={<FeedbackSupport />} />

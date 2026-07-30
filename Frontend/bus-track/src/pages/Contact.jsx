@@ -1,0 +1,274 @@
+import React, { useState } from 'react';
+import { Container, Row, Col, Form, Button, Alert, Spinner, Card } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
+
+// Using local SVG logo asset
+import logo from "../assets/Images/Bus-track-logo.svg";
+import '../index.css';
+
+const Contact = () => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: ''
+  });
+
+  const [status, setStatus] = useState({ type: '', message: '' });
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus({ type: '', message: '' });
+    setLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:5000/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      
+      const result = await response.json();
+
+      if (result.success) {
+        setStatus({ type: 'success', message: result.message });
+        setFormData({ name: '', email: '', subject: '', message: '' });
+        setTimeout(() => setStatus({ type: '', message: '' }), 5000);
+      } else {
+        setStatus({ type: 'danger', message: result.message || 'Failed to send message.' });
+      }
+    } catch (error) {
+      setStatus({ type: 'danger', message: 'Server connection failed. Please try again later.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <style>
+        {`
+          .offwhite-contact-input {
+            background-color: #ffffff !important;
+            border: 1px solid #d1d5db !important;
+            color: #1f2937 !important;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            transition: all 0.3s ease;
+          }
+          .offwhite-contact-input:focus {
+            background-color: #ffffff !important;
+            border-color: #dc2626 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+            color: #111827 !important;
+          }
+          .offwhite-contact-input::placeholder {
+            color: #9ca3af !important;
+          }
+          .offwhite-contact-select {
+            background-color: #ffffff !important;
+            border: 1px solid #d1d5db !important;
+            color: #1f2937 !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23374151' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+          }
+          .offwhite-contact-select:focus {
+            border-color: #dc2626 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+          }
+        `}
+      </style>
+
+      <Container fluid className="p-0 min-vh-100" style={{ backgroundColor: '#e8e5e5' }}>
+        <Row className="g-0 min-vh-100 w-100">
+
+          {/* Left Panel - Branding & Contact Information */}
+          <Col lg={4} className="d-none d-lg-flex flex-column justify-content-between p-5 border-end" style={{ backgroundColor: '#dfdbdb' }}>
+            
+            <div>
+              <div className="mb-4">
+                <img src={logo} alt="Bus Track Logo" height="50" className="m-0" />
+              </div>
+
+              <h2 className="welcome-title font-poppins fw-bolder text-dark mb-3" style={{ fontSize: '2.2rem', letterSpacing: '0.5px' }}>
+                Get in <span className="text-danger">Touch</span>
+              </h2>
+              <p className="font-inter text-secondary text-090 line-height-1.6">
+                Have questions regarding bus routes, schedules, or your transit wallet? Our dedicated support team is here to assist you.
+              </p>
+            </div>
+
+            <div className="w-100 d-flex flex-column gap-4 my-auto">
+              
+              {/* Office Info */}
+              <div className="d-flex align-items-start gap-3">
+                <div className="d-flex align-items-center justify-content-center rounded-circle bg-white text-danger fw-bold flex-shrink-0 shadow-sm" style={{ width: '45px', height: '45px', border: '1px solid #d1d5db' }}>
+                  📍
+                </div>
+                <div>
+                  <h6 className="m-0 fw-bold text-dark font-poppins text-090">Head Office</h6>
+                  <small className="text-secondary font-inter text-085 d-block mt-1">
+                    MSRTC Transit Hub, Pune Station Road,<br />
+                    Maharashtra, 411001
+                  </small>
+                </div>
+              </div>
+
+              {/* Email Info */}
+              <div className="d-flex align-items-start gap-3">
+                <div className="d-flex align-items-center justify-content-center rounded-circle bg-white text-danger fw-bold flex-shrink-0 shadow-sm" style={{ width: '45px', height: '45px', border: '1px solid #d1d5db' }}>
+                  ✉️
+                </div>
+                <div>
+                  <h6 className="m-0 fw-bold text-dark font-poppins text-090">Email Support</h6>
+                  <small className="text-secondary font-inter text-085 d-block mt-1">
+                    support@bustrack.in<br />
+                    admin@bustrack.in
+                  </small>
+                </div>
+              </div>
+
+              {/* Helpline Info */}
+              <div className="d-flex align-items-start gap-3">
+                <div className="d-flex align-items-center justify-content-center rounded-circle bg-white text-danger fw-bold flex-shrink-0 shadow-sm" style={{ width: '45px', height: '45px', border: '1px solid #d1d5db' }}>
+                  📞
+                </div>
+                <div>
+                  <h6 className="m-0 fw-bold text-dark font-poppins text-090">Toll-Free Helpline</h6>
+                  <small className="text-secondary font-inter text-085 d-block mt-1">
+                    1800-22-1947<br />
+                    Mon-Sat, 8:00 AM - 8:00 PM
+                  </small>
+                </div>
+              </div>
+
+            </div>
+
+            <div>
+              <span className="text-secondary font-georgia text-075">
+                Bus Track Network &copy; {new Date().getFullYear()} · All rights reserved.
+              </span>
+            </div>
+
+          </Col>
+
+          {/* Right Panel - Contact Form */}
+          <Col lg={8} xs={12} className="d-flex align-items-center justify-content-center p-4 p-lg-5">
+            <div className="w-100" style={{ maxWidth: '750px' }}>
+              
+              <div className="mb-4 text-center text-lg-start">
+                <h2 className="sign-in-title font-poppins text-dark fw-bold fs-2">Send us a Message</h2>
+                <p className="sign-in-subtitle font-georgia text-secondary text-085">Fill out the form below and we will get back to you shortly.</p>
+              </div>
+
+              <Card className="border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                <div style={{ height: '4px', backgroundColor: '#dc2626', width: '100%' }}></div>
+                
+                <Card.Body className="p-4 p-md-5">
+                  
+                  {status.message && (
+                    <Alert 
+                      variant={status.type === 'success' ? 'success' : 'danger'} 
+                      className="font-poppins text-085 rounded-3 mb-4"
+                    >
+                      {status.message}
+                    </Alert>
+                  )}
+
+                  <Form onSubmit={handleSubmit}>
+                    <Row className="g-4 mb-4">
+                      {/* Full Name */}
+                      <Col md={6}>
+                        <Form.Group>
+                          <Form.Label className="form-label-custom font-poppins text-secondary fw-bold text-075">FULL NAME</Form.Label>
+                          <Form.Control 
+                            type="text" 
+                            name="name" 
+                            value={formData.name} 
+                            onChange={handleChange} 
+                            required 
+                            placeholder="Enter your name" 
+                            className="offwhite-contact-input font-inter" 
+                          />
+                        </Form.Group>
+                      </Col>
+
+                      {/* Email Address */}
+                      <Col md={6}>
+                        <Form.Group>
+                          <Form.Label className="form-label-custom font-poppins text-secondary fw-bold text-075">EMAIL ADDRESS</Form.Label>
+                          <Form.Control 
+                            type="email" 
+                            name="email" 
+                            value={formData.email} 
+                            onChange={handleChange} 
+                            required 
+                            placeholder="name@example.com" 
+                            className="offwhite-contact-input font-inter" 
+                          />
+                        </Form.Group>
+                      </Col>
+                    </Row>
+
+                    {/* Subject */}
+                    <Form.Group className="mb-4">
+                      <Form.Label className="form-label-custom font-poppins text-secondary fw-bold text-075">SUBJECT</Form.Label>
+                      <Form.Select 
+                        name="subject" 
+                        value={formData.subject} 
+                        onChange={handleChange} 
+                        required 
+                        className="offwhite-contact-input offwhite-contact-select font-inter"
+                      >
+                        <option value="" className="text-secondary">Select a topic...</option>
+                        <option value="Route Query">Route & Schedule Query</option>
+                        <option value="Wallet Issue">Transit Wallet & Payments</option>
+                        <option value="Report Bus">Report an Issue with a Bus</option>
+                        <option value="Feedback">General Feedback</option>
+                        <option value="Other">Other</option>
+                      </Form.Select>
+                    </Form.Group>
+
+                    {/* Message Box */}
+                    <Form.Group className="mb-4">
+                      <Form.Label className="form-label-custom font-poppins text-secondary fw-bold text-075">YOUR MESSAGE</Form.Label>
+                      <Form.Control 
+                        as="textarea" 
+                        rows={5} 
+                        name="message" 
+                        value={formData.message} 
+                        onChange={handleChange} 
+                        required 
+                        placeholder="How can we help you today?" 
+                        className="offwhite-contact-input font-inter py-3" 
+                        style={{ resize: 'none' }}
+                      />
+                    </Form.Group>
+
+                    {/* Submit Button */}
+                    <Button 
+                      type="submit" 
+                      disabled={loading} 
+                      className="w-100 py-3 btn-custom-red border-0 font-poppins text-white rounded-3 fw-bold fs-6 d-flex justify-content-center align-items-center gap-2 shadow-sm"
+                    >
+                      {loading ? <Spinner animation="border" size="sm" /> : 'SEND MESSAGE'}
+                    </Button>
+
+                  </Form>
+                </Card.Body>
+              </Card>
+
+            </div>
+          </Col>
+
+        </Row>
+      </Container>
+    </>
+  );
+};
+
+export default Contact;

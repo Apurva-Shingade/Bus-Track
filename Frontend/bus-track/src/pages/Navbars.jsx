@@ -48,6 +48,14 @@ const Navbars = () => {
               <div className="position-absolute start-0 end-0 bg-danger nav-active-indicator" />
             )}
           </Nav.Link>
+
+          {/* 👉 NEW CONTACT LINK */}
+          <Nav.Link as={Link} to="/contact" className="nav-link-secondary px-0 position-relative">
+            Contact
+            {location.pathname === '/contact' && (
+              <div className="position-absolute start-0 end-0 bg-danger nav-active-indicator" />
+            )}
+          </Nav.Link>
         </Nav>
 
         <div className="d-flex align-items-center gap-3 font-inter">

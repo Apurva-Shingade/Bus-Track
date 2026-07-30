@@ -1,12 +1,78 @@
-import React from 'react';
-import { Container, Row, Col, Form, Button, Card } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Container, Row, Col, Form, Button, Card, Alert, Spinner } from 'react-bootstrap';
+import { Link, useNavigate } from 'react-router-dom';
 
 // Using local SVG asset for Commuter
 import commuter from "../assets/Images/commuter.svg";
 import '../index.css';
 
 const UserRegistration = () => {
+  const navigate = useNavigate();
+
+  // 1. Setup Form State
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    mobileNumber: '',
+    email: '',
+    password: '',
+    confirmPassword: ''
+  });
+
+  const [status, setStatus] = useState({ type: '', message: '' });
+  const [loading, setLoading] = useState(false);
+
+  // 2. Handle Input Changes
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // 3. Handle Form Submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus({ type: '', message: '' });
+
+    // Validate passwords match
+    if (formData.password !== formData.confirmPassword) {
+      return setStatus({ type: 'danger', message: 'Passwords do not match.' });
+    }
+
+    setLoading(true);
+
+    try {
+      // Updated to point to the new registration API
+      const response = await fetch('http://localhost:5000/api/user-registration/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setStatus({ type: 'success', message: result.message });
+        
+        // Clear form after successful registration
+        setFormData({
+          firstName: '', lastName: '', mobileNumber: '',
+          email: '', password: '', confirmPassword: ''
+        });
+
+        // Redirect to login after 2 seconds
+        setTimeout(() => {
+          navigate('/login');
+        }, 2000);
+
+      } else {
+        setStatus({ type: 'danger', message: result.message || 'Registration failed.' });
+      }
+    } catch (error) {
+      setStatus({ type: 'danger', message: 'Server connection failed. Please ensure the backend is running.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Container fluid className="user-login-page p-0">
       <Row className="g-0 min-vh-100 w-100">
@@ -75,19 +141,26 @@ const UserRegistration = () => {
               <p className="sign-in-subtitle font-inter text-085">Sign up today and get 5 free transit passes</p>
             </div>
 
-            <Form>
+            {/* Alert Message Box */}
+            {status.message && (
+              <Alert variant={status.type} className="font-poppins text-085 rounded-3">
+                {status.message}
+              </Alert>
+            )}
+
+            <Form onSubmit={handleSubmit}>
               {/* First Name & Last Name */}
               <Row>
                 <Col md={6}>
                   <Form.Group className="mb-3">
                     <Form.Label className="form-label-custom font-poppins">FULL NAME</Form.Label>
-                    <Form.Control type="text" placeholder="First name" className="form-control-custom font-inter" />
+                    <Form.Control type="text" name="firstName" value={formData.firstName} onChange={handleChange} required placeholder="First name" className="form-control-custom font-inter" />
                   </Form.Group>
                 </Col>
                 <Col md={6}>
                   <Form.Group className="mb-3">
                     <Form.Label className="form-label-custom font-poppins opacity-0 d-none d-md-block">LAST NAME</Form.Label>
-                    <Form.Control type="text" placeholder="Last name" className="form-control-custom font-inter" />
+                    <Form.Control type="text" name="lastName" value={formData.lastName} onChange={handleChange} required placeholder="Last name" className="form-control-custom font-inter" />
                   </Form.Group>
                 </Col>
               </Row>
@@ -99,14 +172,14 @@ const UserRegistration = () => {
                   <div className="d-flex align-items-center justify-content-center px-4 country-code font-inter text-dark fw-bold">
                     +91
                   </div>
-                  <Form.Control type="tel" placeholder="Enter mobile number" className="border-0 shadow-none py-2 px-3 mobile-input font-inter w-100" />
+                  <Form.Control type="tel" name="mobileNumber" value={formData.mobileNumber} onChange={handleChange} required placeholder="Enter mobile number" className="border-0 shadow-none py-2 px-3 mobile-input font-inter w-100" />
                 </div>
               </Form.Group>
 
               {/* Email Address */}
               <Form.Group className="mb-4">
                 <Form.Label className="form-label-custom font-poppins">EMAIL ADDRESS</Form.Label>
-                <Form.Control type="email" placeholder="name@example.com" className="form-control-custom font-inter" />
+                <Form.Control type="email" name="email" value={formData.email} onChange={handleChange} required placeholder="name@example.com" className="form-control-custom font-inter" />
               </Form.Group>
 
               {/* Set Password & Confirm Password */}
@@ -114,19 +187,19 @@ const UserRegistration = () => {
                 <Col md={6}>
                   <Form.Group className="mb-2">
                     <Form.Label className="form-label-custom font-poppins">SET PASSWORD</Form.Label>
-                    <Form.Control type="password" placeholder="Password" className="form-control-custom font-inter" />
+                    <Form.Control type="password" name="password" value={formData.password} onChange={handleChange} required placeholder="Password" className="form-control-custom font-inter" />
                   </Form.Group>
                 </Col>
                 <Col md={6}>
                   <Form.Group className="mb-2">
                     <Form.Label className="form-label-custom font-poppins">CONFIRM PASSWORD</Form.Label>
-                    <Form.Control type="password" placeholder="Re-enter password" className="form-control-custom font-inter" />
+                    <Form.Control type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required placeholder="Re-enter password" className="form-control-custom font-inter" />
                   </Form.Group>
                 </Col>
               </Row>
 
-              {/* OTP Section */}
-              <Form.Group className="mb-4">
+              {/* OTP Section (Visual Only for now) */}
+              <Form.Group className="mb-4 mt-3">
                 <Form.Label className="form-label-custom font-poppins">OTP VERIFICATION</Form.Label>
                 <div className="d-flex align-items-center gap-3 flex-wrap">
                   <div className="d-flex gap-2">
@@ -140,7 +213,7 @@ const UserRegistration = () => {
                       />
                     ))}
                   </div>
-                  <Button variant="danger" className="py-2 px-4 fw-bold flex-grow-1 font-poppins rounded-3">
+                  <Button variant="danger" type="button" className="py-2 px-4 fw-bold flex-grow-1 font-poppins rounded-3">
                     Send OTP
                   </Button>
                 </div>
@@ -148,22 +221,22 @@ const UserRegistration = () => {
 
               {/* Terms Checkbox */}
               <Form.Group className="d-flex align-items-center mb-4 font-georgia">
-                <Form.Check type="checkbox" id="terms" className="me-2" />
+                <Form.Check type="checkbox" id="terms" required className="me-2" />
                 <span className="text-secondary text-080">
                   I agree to the <Link to="/terms" className="text-danger-custom fw-bold link-no-decor">Terms of Service</Link> and <Link to="/privacy" className="text-danger-custom fw-bold link-no-decor">Privacy Policy</Link>
                 </span>
               </Form.Group>
 
-              {/* Continue Button */}
-              <Button as={Link} to="/" className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3">
-                Create Account &rarr;
+              {/* Submit Button */}
+              <Button type="submit" disabled={loading} className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3">
+                {loading ? <Spinner animation="border" size="sm" /> : 'Create Account →'}
               </Button>
 
               {/* Sign In Link */}
               <div className="text-center mb-4 font-georgia">
                 <span className="text-secondary text-085">Already have an account? </span>
                 <br />
-                <Link to="/admin-login" className="text-danger-custom fw-bold link-no-decor font-poppins text-085">
+                <Link to="/login" className="text-danger-custom fw-bold link-no-decor font-poppins text-085">
                   Sign In to your account
                 </Link>
               </div>
