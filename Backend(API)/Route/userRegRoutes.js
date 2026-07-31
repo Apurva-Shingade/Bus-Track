@@ -1,9 +1,9 @@
-// Backend(API)/Route/userRegRoutes.js
 const express = require('express');
 const router = express.Router();
 const { registerUser } = require('../Controller/userRegController');
 
-// POST route for user registration
+// Handles both root route and explicitly appended path
+router.post('/', registerUser);
 router.post('/register', registerUser);
 
 module.exports = router;

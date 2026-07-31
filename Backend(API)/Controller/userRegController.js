@@ -1,51 +1,58 @@
-// Backend(API)/Controller/userRegController.js
 const CommuterAccount = require('../Model/CommuterAccount');
 const bcrypt = require('bcryptjs');
 
-// @desc    Register a new commuter/user
-// @route   POST /api/user-registration/register
-// @access  Public
+// @desc    Register a new user with hashed password
+// @route   POST /api/user-registration
 const registerUser = async (req, res) => {
   try {
     const { firstName, lastName, mobileNumber, email, password } = req.body;
 
-    // 1. Check if user already exists in this collection
-    const userExists = await CommuterAccount.findOne({ 
-      $or: [{ email }, { mobileNumber }] 
-    });
-
-    if (userExists) {
+    if (!firstName || !lastName || !mobileNumber || !email || !password) {
       return res.status(400).json({ 
         success: false, 
-        message: 'An account with this Email or Mobile Number already exists.' 
+        message: 'All fields are required.' 
       });
     }
 
-    // 2. Hash the password securely
+    const cleanMobile = mobileNumber.trim().replace(/\s+/g, '');
+
+    // Check if phone or email already exists
+    const existingUser = await CommuterAccount.findOne({ 
+      $or: [{ mobileNumber: cleanMobile }, { email: email.toLowerCase() }] 
+    });
+
+    if (existingUser) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'An account with this mobile number or email already exists.' 
+      });
+    }
+
+    // Hash password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // 3. Create the new user
+    // Create user record
     const newUser = await CommuterAccount.create({
       firstName,
       lastName,
-      mobileNumber,
-      email,
+      mobileNumber: cleanMobile,
+      email: email.toLowerCase(),
       password: hashedPassword
     });
 
     res.status(201).json({
       success: true,
-      message: 'Account created successfully! You can now log in.',
-      data: {
-        id: newUser._id,
-        name: `${newUser.firstName} ${newUser.lastName}`,
-        email: newUser.email
-      }
+      message: 'Account created successfully!',
+      userId: newUser._id
     });
 
   } catch (error) {
-    res.status(500).json({ success: false, message: 'Server Error', error: error.message });
+    res.status(500).json({ 
+      success: false, 
+      message: 'Registration failed', 
+      error: error.message 
+    });
   }
 };
 

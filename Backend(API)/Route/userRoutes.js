@@ -1,9 +1,7 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
+const { loginUser } = require('../Controller/userController');
 
-const { sendOTP, verifyOTP } = require("../Controller/userController");
-
-router.post("/send-otp", sendOTP);
-router.post("/verify-otp", verifyOTP);
+router.post('/login', loginUser);
 
 module.exports = router;

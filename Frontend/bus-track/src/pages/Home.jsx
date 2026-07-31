@@ -11,6 +11,7 @@ import points from '../assets/Images/points.svg';
 import share from '../assets/Images/share.svg';
 import staff from '../assets/Images/staff.svg';
 import track from '../assets/Images/track.svg';
+import commuter from '../assets/Images/commuter.svg';
 
 import '../index.css';
 
@@ -18,6 +19,7 @@ const Home = () => {
   return (
     <div className="bg-offwhite min-vh-100">
       
+      {/* Top Banner */}
       <div className="top-banner">
         <Container fluid className="px-5 d-flex align-items-center justify-content-between">
           <div className="d-flex align-items-center text-georgia">
@@ -28,13 +30,13 @@ const Home = () => {
               Get <strong className="fw-bold">5 Free Transit Passes</strong> on first sign-up — worth ₹150. Auto-credited on verification.
             </span>
           </div>
-          {/* Claim Now maps to User Registration */}
           <Link to="/signup" className="text-danger fw-bold link-no-decor">
             Claim Now <span className="fs-6 align-middle">&rarr;</span>
           </Link>
         </Container>
       </div>
 
+      {/* Hero Section */}
       <div className="bg-dark-section py-5">
         <Container fluid className="px-5 mt-4 mb-5">
           <Row className="align-items-center">
@@ -82,7 +84,6 @@ const Home = () => {
               </div>
             </Col>
 
-            {/* ANIMATED BUS BANNER CONTAINER */}
             <Col lg={6} md={12} className="d-flex flex-column align-items-center justify-content-center mt-5 mt-lg-0">
               <div className="w-100 position-relative" style={{ maxWidth: '480px' }}>
                 <img src={bannerImg} alt="Bus Vector Art" className="img-fluid d-block w-100" />
@@ -93,7 +94,8 @@ const Home = () => {
         </Container>
       </div>
 
-      <div className=" section-padding" style={{ backgroundColor: '#e5e6e5' }}>
+      {/* How It Works Section */}
+      <div className="section-padding" style={{ backgroundColor: '#e5e6e5' }}>
         <Container fluid className="px-5">
           <div className="mb-5">
             <div className="text-danger fw-bolder text-georgia" style={{ fontSize: '0.85rem', letterSpacing: '0.5px' }}>
@@ -161,6 +163,7 @@ const Home = () => {
         </Container>
       </div>
 
+      {/* Features Section */}
       <div className="section-padding" style={{ backgroundColor: '#e8e5e5' }}>
         <Container fluid className="px-5">
           <div className="mb-5">
@@ -212,7 +215,7 @@ const Home = () => {
                   <p className="text-secondary text-georgia mb-0" style={{ lineHeight: '1.5' }}>
                     1-tap share of your bus's live location via WhatsApp — help family or friends track when you'll arrive.
                   </p>
-                   <Badge bg="danger">SHARE</Badge>
+                  <Badge bg="danger">SHARE</Badge>
                 </div>
               </div>
             </Col>
@@ -253,7 +256,7 @@ const Home = () => {
                   <p className="text-secondary text-georgia mb-0" style={{ lineHeight: '1.5' }}>
                     Browse all routes, stops, and timetables. Plan trips ahead with predictive scheduling built on real ridership data.
                   </p>
-                   <Badge bg="danger">TRACK</Badge>
+                  <Badge bg="danger">TRACK</Badge>
                 </div>
               </div>
             </Col>
@@ -261,6 +264,7 @@ const Home = () => {
         </Container>
       </div>
 
+      {/* Points Economy Section */}
       <div className="bg-dark-section section-padding">
         <Container fluid className="px-5">
           <Row className="align-items-center">
@@ -325,7 +329,7 @@ const Home = () => {
                     <span className="text-warning fw-bold">10 pts to go</span>
                   </div>
 
-                  <Button as={Link} to="/admin-login" className="btn-custom-red w-100 py-3 text-georgia">
+                  <Button as={Link} to="/wallet" className="btn-custom-red w-100 py-3 text-georgia">
                     Redeem Points &rarr;
                   </Button>
                 </div>
@@ -336,6 +340,7 @@ const Home = () => {
         </Container>
       </div>
 
+      {/* Data Quality Section */}
       <div className="section-padding" style={{ backgroundColor: '#e5e6e5' }}>
         <Container fluid className="px-5">
           <div className="mb-5">
@@ -403,7 +408,8 @@ const Home = () => {
         </Container>
       </div>
 
-      <div className=" section-padding" style={{ borderTop: '1px solid #eaeaea', backgroundColor: '#e8e5e5' }}>
+      {/* Testimonials Section */}
+      <div className="section-padding" style={{ borderTop: '1px solid #eaeaea', backgroundColor: '#e8e5e5' }}>
         <Container fluid className="px-5">
           <div className="mb-5">
             <span className="text-danger fw-bolder text-georgia" style={{ fontSize: '0.85rem', letterSpacing: '0.5px' }}>
@@ -478,33 +484,95 @@ const Home = () => {
         </Container>
       </div>
 
-      <div className="bg-red-section text-center section-padding">
+      {/* Call to Action Section with Image Assets */}
+      <div className="bg-red-section section-padding py-5">
         <Container>
-          <h2 className="fw-bolder mb-3" style={{ fontSize: '3.5rem', letterSpacing: '-1px' }}>
-            Start tracking buses for free.
-          </h2>
-          <p className="text-white text-opacity-75 text-georgia fs-5 mb-5">
-            Create your account in 60 seconds. Get 5 free transit passes instantly.
-          </p>
-          
-          <div className="d-flex justify-content-center flex-wrap gap-3 mb-4">
-            <Button as={Link} to="/signup" className="bg-white text-danger border-0 fw-bold px-4 py-3 fs-5 rounded shadow-sm">
-              User Sign Up
-            </Button>
-            <Button as={Link} to="/staff-registration" className="bg-dark text-white border-0 fw-bold px-4 py-3 fs-5 rounded shadow-sm">
-              Staff Sign Up
-            </Button>
-            <Button as={Link} to="/admin-login" variant="outline-light" className="fw-bold px-4 py-3 fs-5 rounded bg-transparent border-2">
-              Admin Login
-            </Button>
+          <div className="text-center mb-5 max-w-700 mx-auto">
+            <span className="badge bg-white text-danger font-poppins fw-bold px-3 py-2 rounded-pill shadow-sm mb-3 text-080">
+              GET STARTED TODAY
+            </span>
+            <h2 className="fw-bolder text-white font-poppins mb-3 display-5" style={{ letterSpacing: '-1px' }}>
+              Start tracking buses for free
+            </h2>
+            <p className="text-white text-opacity-80 font-inter fs-5 m-0">
+              Create your account in 60 seconds and unlock instant live route access.
+            </p>
           </div>
+          
+          <Row className="g-4 mb-5 justify-content-center">
+            
+            {/* Card 1: Commuter */}
+            <Col lg={4} md={6}>
+              <Card className="h-100 border-0 rounded-4 p-4 text-center bg-white shadow-lg transition-all hover-top">
+                <Card.Body className="d-flex flex-column align-items-center p-2">
+                  <div className="p-3 bg-danger bg-opacity-10 text-danger rounded-circle mb-3 d-flex align-items-center justify-content-center" style={{ width: '64px', height: '64px' }}>
+                    <img src={commuter} alt="Commuter" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
+                  </div>
+                  <h4 className="font-poppins fw-bolder text-dark mb-2">Commuter</h4>
+                  <p className="font-inter text-secondary text-085 mb-4">
+                    Track live bus locations, view accurate ETAs, and manage your travel pass wallet.
+                  </p>
+                  <Button 
+                    as={Link} 
+                    to="/signup" 
+                    className="mt-auto btn-custom-red border-0 font-poppins fw-bold py-3 px-4 w-100 rounded-3 shadow-sm text-white"
+                  >
+                    User Sign Up &rarr;
+                  </Button>
+                </Card.Body>
+              </Card>
+            </Col>
 
-          <p className="text-white text-opacity-50 text-georgia m-0">
-            New user bonus: 5 Free Transit Passes (₹150) credited on mobile verification.
-          </p>
+            {/* Card 2: Fleet Staff */}
+            <Col lg={4} md={6}>
+              <Card className="h-100 border-0 rounded-4 p-4 text-center bg-dark text-white shadow-lg transition-all hover-top">
+                <Card.Body className="d-flex flex-column align-items-center p-2">
+                  <div className="p-3 bg-white bg-opacity-10 text-white rounded-circle mb-3 d-flex align-items-center justify-content-center" style={{ width: '64px', height: '64px' }}>
+                    <img src={staff} alt="Fleet Staff" style={{ width: '36px', height: '36px', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
+                  </div>
+                  <h4 className="font-poppins fw-bolder text-white mb-2">Fleet Staff</h4>
+                  <p className="font-inter text-light opacity-75 text-085 mb-4">
+                    Authorized portal for drivers and conductors to broadcast live vehicle GPS.
+                  </p>
+                  <Button 
+                    as={Link} 
+                    to="/staff-registration" 
+                    className="mt-auto bg-white text-dark border-0 font-poppins fw-bold py-3 px-4 w-100 rounded-3 shadow-sm"
+                  >
+                    Staff Sign Up &rarr;
+                  </Button>
+                </Card.Body>
+              </Card>
+            </Col>
+
+            {/* Card 3: System Admin */}
+            <Col lg={4} md={6}>
+              <Card className="h-100 border-0 rounded-4 p-4 text-center bg-white shadow-lg transition-all hover-top">
+                <Card.Body className="d-flex flex-column align-items-center p-2">
+                  <div className="p-3 bg-secondary bg-opacity-10 text-dark rounded-circle mb-3 d-flex align-items-center justify-content-center" style={{ width: '64px', height: '64px' }}>
+                    <img src={explore} alt="System Admin" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
+                  </div>
+                  <h4 className="font-poppins fw-bolder text-dark mb-2">System Admin</h4>
+                  <p className="font-inter text-secondary text-085 mb-4">
+                    Centralized dashboard for route management, fleet metrics, and system oversight.
+                  </p>
+                  <Button 
+                    as={Link} 
+                    to="/admin-login" 
+                    variant="outline-dark" 
+                    className="mt-auto font-poppins fw-bold py-3 px-4 w-100 rounded-3 border-2"
+                  >
+                    Admin Access &rarr;
+                  </Button>
+                </Card.Body>
+              </Card>
+            </Col>
+
+          </Row>
         </Container>
       </div>
 
+      {/* Footer Section */}
       <footer className="footer-main">
         <Container fluid className="px-5">
           <Row className="mb-5">
@@ -524,7 +592,7 @@ const Home = () => {
                 <Link to="/track" className="link-no-decor text-secondary">Track Live</Link>
                 <Link to="/routes" className="link-no-decor text-secondary">Routes</Link>
                 <Link to="/book-bus" className="link-no-decor text-secondary">Book Bus</Link>
-                <Link to="/admin-login" className="link-no-decor text-secondary">Transit Points</Link>
+                <Link to="/wallet" className="link-no-decor text-secondary">Transit Points</Link>
               </div>
             </Col>
 

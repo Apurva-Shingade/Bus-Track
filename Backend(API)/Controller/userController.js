@@ -1,83 +1,65 @@
-const User = require("../Model/User");
+const CommuterAccount = require('../Model/CommuterAccount');
+const bcrypt = require('bcryptjs');
 
-// Send OTP
-const sendOTP = async (req, res) => {
+// @desc    Login user using mobile number and password
+// @route   POST /api/user/login
+const loginUser = async (req, res) => {
   try {
-    const { mobile } = req.body;
+    const { mobile, password } = req.body;
 
-    if (!mobile) {
-      return res.status(400).json({
-        success: false,
-        message: "Mobile number is required",
+    if (!mobile || !password) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Please provide both mobile number and password.' 
       });
     }
 
-    // Demo OTP
-    const otp = "1234";
+    // Clean phone number format
+    const cleanMobile = mobile.trim().replace(/\s+/g, '');
 
-    let user = await User.findOne({ mobile });
-
+    // Check if user exists
+    const user = await CommuterAccount.findOne({ mobileNumber: cleanMobile });
     if (!user) {
-      user = new User({
-        mobile,
-        otp,
+      return res.status(400).json({ 
+        success: false, 
+        message: 'No account found with this mobile number.' 
       });
+    }
+
+    // Compare password (supports hashed bcrypt and legacy entries)
+    let isMatch = false;
+    if (user.password.startsWith('$2a$') || user.password.startsWith('$2b$')) {
+      isMatch = await bcrypt.compare(password, user.password);
     } else {
-      user.otp = otp;
+      isMatch = (user.password === password);
     }
 
-    await user.save();
-
-    res.status(200).json({
-      success: true,
-      message: "OTP Sent Successfully",
-      otp, // Demo project साठी
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
-// module.exports = {
-//   sendOTP,
-// };
-// Verify OTP
-const verifyOTP = async (req, res) => {
-  try {
-    const { mobile, otp } = req.body;
-
-    const user = await User.findOne({ mobile });
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    if (user.otp !== otp) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid OTP",
+    if (!isMatch) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Invalid mobile number or password.' 
       });
     }
 
     res.status(200).json({
       success: true,
-      message: "Login Successful",
+      message: 'Login successful!',
+      userId: user._id,
+      data: {
+        id: user._id,
+        name: `${user.firstName} ${user.lastName}`.trim(),
+        mobileNumber: user.mobileNumber,
+        email: user.email
+      }
     });
 
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
+    res.status(500).json({ 
+      success: false, 
+      message: 'Server error during login', 
+      error: error.message 
     });
   }
 };
-module.exports = {
-  sendOTP,
-  verifyOTP,
-};
+
+module.exports = { loginUser };

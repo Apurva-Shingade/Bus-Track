@@ -55,7 +55,7 @@ const Contact = () => {
         {`
           .offwhite-contact-input {
             background-color: #ffffff !important;
-            border: 1px solid #d1d5db !important;
+            border: 1px solid #6e6e6e !important;
             color: #1f2937 !important;
             border-radius: 8px;
             padding: 0.8rem 1rem;
@@ -64,17 +64,17 @@ const Contact = () => {
           .offwhite-contact-input:focus {
             background-color: #ffffff !important;
             border-color: #dc2626 !important;
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+            box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.15) !important;
             color: #111827 !important;
           }
           .offwhite-contact-input::placeholder {
-            color: #9ca3af !important;
+            color: #6f7175 !important;
           }
           .offwhite-contact-select {
             background-color: #ffffff !important;
             border: 1px solid #d1d5db !important;
             color: #1f2937 !important;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23374151' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+            // background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23374151' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
           }
           .offwhite-contact-select:focus {
             border-color: #dc2626 !important;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Container, Row, Col, Form, Button, Card } from 'react-bootstrap';
+import { Container, Row, Col, Form, Button, Card, Spinner, Alert } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
@@ -13,43 +13,40 @@ import '../index.css';
 const UserLogin = () => {
   const navigate = useNavigate();
 
-const [mobile, setMobile] = useState("");
-const [otp, setOtp] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
- const handleSendOTP = async () => {
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!mobile || !password) {
+      setError("Please enter both mobile number and password.");
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/user/send-otp",
-        {
-          mobile,
-        }
-      );
+      const res = await axios.post("http://localhost:5000/api/user/login", {
+        mobile,
+        password
+      });
 
-      alert(res.data.message);
-    } catch (error) {
-      alert("Failed to send OTP");
-      console.log(error);
+      if (res.data.success) {
+        // Save logged-in user ID into local storage
+        localStorage.setItem("userId", res.data.userId);
+        navigate("/account");
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Invalid credentials. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
-
-  const handleVerifyOTP = async () => {
-  try {
-    const res = await axios.post(
-      "http://localhost:5000/api/user/verify-otp",
-      {
-        mobile,
-        otp,
-      }
-    );
-
-    alert(res.data.message);
-
-    navigate("/track");
-  } catch (error) {
-    alert(error.response?.data?.message || "OTP Verification Failed");
-  }
-};
-
 
   return (
     <Container fluid className="user-login-page p-0">
@@ -105,7 +102,7 @@ const [otp, setOtp] = useState("");
         </Col>
 
         <Col lg={7} xs={12} className="d-flex align-items-center justify-content-center p-4 p-lg-5">
-          <div className="login-form-container bg-white p-5 rounded-4 shadow-sm border-0 max-w-450">
+          <div className="login-form-container bg-white p-5 rounded-4 shadow-sm border-0 max-w-450 w-100">
             <div className="text-center mb-4">
               <h2 className="sign-in-title font-poppins fs-2 fw-bolder">Sign In</h2>
               <p className="sign-in-subtitle font-inter text-secondary">Choose your role to continue</p>
@@ -131,7 +128,13 @@ const [otp, setOtp] = useState("");
               </div>
             </div>
 
-            <Form>
+            {error && (
+              <Alert variant="danger" className="font-poppins text-085 rounded-3 mb-4 py-2">
+                {error}
+              </Alert>
+            )}
+
+            <Form onSubmit={handleLogin}>
               <Form.Group className="mb-4">
                 <Form.Label className="font-poppins text-075 fw-bold text-secondary">MOBILE NUMBER</Form.Label>
                 <div className="d-flex mobile-input-wrapper border rounded-3 overflow-hidden">
@@ -139,54 +142,50 @@ const [otp, setOtp] = useState("");
                     +91
                   </div>
                   <Form.Control
-  type="tel"
-  placeholder="Enter your mobile number"
-  value={mobile}
-  onChange={(e) => setMobile(e.target.value)}
-  className="border-0 shadow-none py-2 px-3 font-inter w-100"
-/>
+                    type="tel"
+                    placeholder="Enter 10-digit mobile number"
+                    value={mobile}
+                    onChange={(e) => setMobile(e.target.value)}
+                    required
+                    className="border-0 shadow-none py-2 px-3 font-inter w-100"
+                  />
                 </div>
               </Form.Group>
 
               <Form.Group className="mb-4">
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <Form.Label className="font-poppins text-075 fw-bold text-secondary m-0">OTP VERIFICATION</Form.Label>
-                  <a href="#resend" className="font-poppins text-danger text-decoration-none text-075 fw-bold">Resend OTP</a>
+                  <Form.Label className="font-poppins text-075 fw-bold text-secondary m-0">PASSWORD</Form.Label>
+                  <a href="#forgot" className="font-poppins text-danger text-decoration-none text-075 fw-bold">Forgot Password?</a>
                 </div>
-                <div className="d-flex gap-2 justify-content-between">
-                 {[0, 1, 2, 3].map((i) => (
-  <Form.Control
-    key={i}
-    type="text"
-    maxLength="1"
-    value={otp[i] || ""}
-    onChange={(e) => {
-      const value = e.target.value;
-      const otpArray = otp.split("");
-      otpArray[i] = value;
-      setOtp(otpArray.join(""));
-    }}
-    className={`text-center py-2 shadow-none otp-input font-inter rounded-3 border otp-input-lg ${
-      i === 0 ? "border-dark" : ""
-    }`}
-  />
-))}
+                <div className="position-relative">
+                  <Form.Control
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="py-2 px-3 font-inter rounded-3 border"
+                  />
+                  <Button
+                    type="button"
+                    variant="link"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="position-absolute top-50 end-0 translate-middle-y text-secondary text-decoration-none font-inter text-075 me-2"
+                    tabIndex={-1}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </Button>
                 </div>
               </Form.Group>
 
               <Button
-  onClick={handleSendOTP}
-  className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3 fw-bold"
->
-  Send OTP &rarr;
-</Button>
+                type="submit"
+                disabled={loading}
+                className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3 fw-bold"
+              >
+                {loading ? <Spinner animation="border" size="sm" /> : 'Sign In \u2192'}
+              </Button>
 
-<Button
-  onClick={handleVerifyOTP}
-  className="w-100 py-3 mb-4 btn-custom-red border-0 font-poppins shadow-sm text-white rounded-3 fw-bold"
->
-  Verify OTP
-</Button>
               <div className="position-relative text-center mb-4">
                 <hr className="text-secondary opacity-25" />
                 <span className="position-absolute top-50 start-50 translate-middle bg-white px-2 font-inter text-secondary text-075">
