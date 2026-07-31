@@ -23,7 +23,8 @@ app.use('/api/staff', require('./Route/staffRoutes'));
 app.use('/api/staff-registration', require('./Route/staffRegRoutes'));
 app.use('/api/user-registration', require('./Route/userRegRoutes'));
 app.use('/api/contact', require('./Route/contactRoutes'));
-
+app.use('/api/private-booking', require('./Route/privateBookingRoute'));
+app.use("/api/passenger", require("./Route/passengerRoute"));
 // Start Server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));

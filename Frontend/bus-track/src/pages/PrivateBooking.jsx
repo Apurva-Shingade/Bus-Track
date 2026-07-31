@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, Form, Button, InputGroup, Badge } from "react-bootstrap";
+
+import axios from "axios";
 
 // Local SVG image imports from assets/Images
 import explore from "../assets/Images/explore.svg";
@@ -13,8 +15,27 @@ import logo from '../assets/Images/Bus-track-logo.svg';
 
 import "../index.css";
 
-const PrivateBooking = () => {
+
+
+  const PrivateBooking = () => {
   const navigate = useNavigate();
+
+  const [buses, setBuses] = useState([]);
+
+  const [from, setFrom] = useState("");
+const [to, setTo] = useState("");
+const [journeyDate, setJourneyDate] = useState("");
+
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:5000/api/private-booking")
+      .then((res) => {
+        console.log(res.data);   
+        setBuses(res.data.data);
+      })
+      .catch((err) => console.log(err));
+  }, []);
 
   return (
     <div className="bg-light min-vh-100">
@@ -35,7 +56,13 @@ const PrivateBooking = () => {
                     <InputGroup.Text className="bg-white border-end-0 pe-1">
                       <img src={explore} alt="From" style={{ width: '18px', height: '18px' }} />
                     </InputGroup.Text>
-                    <Form.Control defaultValue="Pune (Shivajinagar)" className="border-start-0 py-2 font-inter fw-bold shadow-none" />
+                    <Form.Control
+  type="text"
+  placeholder="Enter source city..."
+  value={from}
+  onChange={(e) => setFrom(e.target.value)}
+  className="border-start-0 py-2 font-inter fw-bold shadow-none"
+/>
                   </InputGroup>
                   
                   {/* SWAP ICON */}
@@ -51,7 +78,13 @@ const PrivateBooking = () => {
                     <InputGroup.Text className="bg-white border-end-0 pe-1">
                       <img src={explore} alt="To" style={{ width: '18px', height: '18px' }} />
                     </InputGroup.Text>
-                    <Form.Control placeholder="Enter destination city..." className="border-start-0 py-2 font-inter shadow-none" />
+                   <Form.Control
+  type="text"
+  placeholder="Enter destination city..."
+  value={to}
+  onChange={(e) => setTo(e.target.value)}
+  className="border-start-0 py-2 font-inter shadow-none"
+/>
                   </InputGroup>
                 </Form.Group>
 
@@ -62,7 +95,12 @@ const PrivateBooking = () => {
                     <InputGroup.Text className="bg-white border-end-0 pe-1">
                       <img src={clock} alt="Date" style={{ width: '18px', height: '18px' }} />
                     </InputGroup.Text>
-                    <Form.Control type="text" placeholder="dd-mm-yyyy" className="border-start-0 py-2 font-inter shadow-none" />
+                    <Form.Control
+  type="date"
+  value={journeyDate}
+  onChange={(e) => setJourneyDate(e.target.value)}
+  className="border-start-0 py-2 font-inter shadow-none"
+/>
                     <InputGroup.Text className="bg-white border-start-0">
                       <img src={clock} alt="Calendar" style={{ width: '18px', height: '18px' }} />
                     </InputGroup.Text>

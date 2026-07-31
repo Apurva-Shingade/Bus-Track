@@ -3,10 +3,15 @@ import { useLocation } from "react-router-dom";
 import { Container, Row, Col, Card, Form, Button } from "react-bootstrap";
 // FIXED: Using index.css instead of missing PrivateBuses.css
 import "../index.css";
-
+import axios from "axios";
 import gift2 from '../assets/Images/gift2.svg'; 
 
 const PrivateBuses = () => {
+
+
+ const [passengerName, setPassengerName] = useState("");
+const [mobile, setMobile] = useState("");
+
   const location = useLocation();
   const busData = location.state?.selectedBus;
 
@@ -18,6 +23,34 @@ const PrivateBuses = () => {
     { id: "1A", status: "available" }, { id: "2A", status: "selected" }, { id: "3A", status: "available" }, { id: "4A", status: "available" },
     { id: "1B", status: "available" }, { id: "2B", status: "available" }, { id: "3B", status: "occupied" }, { id: "4B", status: "available" }
   ];
+
+  const savePassenger = async () => {
+  try {
+    const data = {
+      passengerName,
+      mobile,
+      busName: busData?.busName,
+      busNumber: busData?.busNumber,
+      from: busData?.from,
+      to: busData?.to,
+      departureTime: busData?.departure,
+      seat: selectedSeat,
+      travelMode,
+      price: busData?.price,
+    };
+
+    const res = await axios.post(
+      "http://localhost:5000/api/passenger/add",
+      data
+    );
+
+    alert(res.data.message);
+    console.log(res.data);
+  } catch (error) {
+    console.log(error);
+    alert("Failed to save passenger details");
+  }
+};
 
   return (
     <Container fluid className="bg-light py-4 px-4 px-lg-5 min-vh-100">
@@ -31,12 +64,22 @@ const PrivateBuses = () => {
             <Form>
               <Form.Group className="mb-4">
                 <Form.Label className="font-poppins fw-bold text-secondary text-085">PASSENGER FULL NAME</Form.Label>
-                <Form.Control defaultValue="Gaurav Gawande" className="py-2 bg-light border-0" />
+               <Form.Control
+  value={passengerName}
+  onChange={(e) => setPassengerName(e.target.value)}
+  placeholder="Enter Full Name"
+  className="py-2 bg-light border-0"
+/>
               </Form.Group>
 
               <Form.Group className="mb-4">
                 <Form.Label className="font-poppins fw-bold text-secondary text-085">MOBILE NUMBER</Form.Label>
-                <Form.Control defaultValue="+91 98765 43210" className="py-2 bg-light border-0" />
+              <Form.Control
+  value={mobile}
+  onChange={(e) => setMobile(e.target.value)}
+  placeholder="Enter Mobile Number"
+  className="py-2 bg-light border-0"
+/>
               </Form.Group>
 
               {/* Safety Portal Settings */}
@@ -119,9 +162,13 @@ const PrivateBuses = () => {
               <strong className="fs-5 text-success">Pay ₹{busData ? busData.price : "550"} Cash</strong>
             </div>
 
-            <Button variant="danger" className="w-100 py-3 font-poppins fw-bold rounded-3 shadow-sm">
-              Confirm & Generate Digital Pass
-            </Button>
+            <Button
+  variant="danger"
+  className="w-100 py-3 font-poppins fw-bold rounded-3 shadow-sm"
+  onClick={savePassenger}
+>
+  Confirm & Generate Digital Pass
+</Button>
           </Card>
         </Col>
       </Row>

@@ -28,7 +28,7 @@ const searchPrivateBuses = async (req, res) => {
     const buses = await PrivateBooking.find({
       from: { $regex: from, $options: "i" },
       to: { $regex: to, $options: "i" },
-    // journeyDate: journeyDate,
+     journeyDate: journeyDate,
     });
     console.log("Buses Found:", buses);
 
