@@ -18,6 +18,12 @@ const socket = io('http://localhost:5000');
 const AdminDashboard = () => {
   const [buses, setBuses] = useState([]);
   const [approvals, setApprovals] = useState([]);
+  const [metrics, setMetrics] = useState({
+    activeGovtGps: 0,
+    activeDrivers: 0,
+    passengersTravelling: 0,
+    boardingNow: 0
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -25,9 +31,10 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [fleetRes, pendingRes] = await Promise.all([
+        const [fleetRes, pendingRes, metricsRes] = await Promise.all([
           axios.get('http://localhost:5000/api/routes/fleet-status'),
-          axios.get('http://localhost:5000/api/passenger-request/pending') // Updated route
+          axios.get('http://localhost:5000/api/passenger-request/pending'),
+          axios.get('http://localhost:5000/api/admin/metrics')
         ]);
 
         if (fleetRes.data.success) {
@@ -35,6 +42,9 @@ const AdminDashboard = () => {
         }
         if (pendingRes.data.success) {
           setApprovals(pendingRes.data.data);
+        }
+        if (metricsRes.data.success) {
+          setMetrics(metricsRes.data.data);
         }
       } catch (err) {
         setError('Failed to fetch live admin dashboard data.');
@@ -95,9 +105,10 @@ const AdminDashboard = () => {
   };
 
   // Dynamic KPI Counts based on live data
-  const activeGovtCount = buses.filter((b) => b.operator === 'Govt' && b.status === 'Active').length;
-  const totalTravelling = buses.reduce((acc, bus) => acc + (bus.capacity || 0), 0); // Mock traveling metric based on capacity
-  const boardingNowCount = approvals.length * 4; // Mock boarding metric based on request volume
+  const activeGovtCount = metrics.activeGovtGps;
+  const totalTravelling = metrics.passengersTravelling;
+  const boardingNowCount = metrics.boardingNow;
+  const activeDriversCount = metrics.activeDrivers;
 
   return (
     <Container fluid className="py-4 px-4 px-lg-5 min-vh-100 bg-admin-dashboard" style={{ backgroundColor: '#e5e6e5' }}>
@@ -123,7 +134,7 @@ const AdminDashboard = () => {
           <Card className="border-0 shadow-sm rounded-4 h-100 card-border-red bg-white">
             <Card.Body className="d-flex justify-content-between align-items-start p-4">
               <div>
-                <h2 className="fw-bolder font-poppins text-dark m-0">{activeGovtCount || 142}</h2>
+                <h2 className="fw-bolder font-poppins text-dark m-0">{activeGovtCount}</h2>
                 <div className="font-poppins text-secondary text-075 fw-bold mt-1 ls-05">GOVT GPS ACTIVE</div>
                 <div className="font-inter text-success mt-2 text-080 fw-bold">&uarr; Tier 1 broadcasting now</div>
               </div>
@@ -138,7 +149,7 @@ const AdminDashboard = () => {
           <Card className="border-0 shadow-sm rounded-4 h-100 card-border-blue bg-white">
             <Card.Body className="d-flex justify-content-between align-items-start p-4">
               <div>
-                <h2 className="fw-bolder font-poppins text-dark m-0">89</h2>
+                <h2 className="fw-bolder font-poppins text-dark m-0">{activeDriversCount}</h2>
                 <div className="font-poppins text-secondary text-075 fw-bold mt-1 ls-05">Active Drivers</div>
                 <div className="font-inter text-success mt-2 text-080 fw-bold">&uarr; Tier 1 broadcasting now</div>
               </div>
@@ -153,7 +164,7 @@ const AdminDashboard = () => {
           <Card className="border-0 shadow-sm rounded-4 h-100 card-border-green bg-white">
             <Card.Body className="d-flex justify-content-between align-items-start p-4">
               <div>
-                <h2 className="fw-bolder font-poppins text-dark m-0">{totalTravelling || 1204}</h2>
+                <h2 className="fw-bolder font-poppins text-dark m-0">{totalTravelling}</h2>
                 <div className="font-poppins text-secondary text-075 fw-bold mt-1 ls-05">PASSENGERS TRAVELLING</div>
                 <div className="font-inter text-success mt-2 text-080 fw-bold">&uarr; Live tracking now</div>
               </div>
@@ -168,7 +179,7 @@ const AdminDashboard = () => {
           <Card className="border-0 shadow-sm rounded-4 h-100 card-border-orange bg-white">
             <Card.Body className="d-flex justify-content-between align-items-start p-4">
               <div>
-                <h2 className="fw-bolder font-poppins text-dark m-0">{boardingNowCount || 76}</h2>
+                <h2 className="fw-bolder font-poppins text-dark m-0">{boardingNowCount}</h2>
                 <div className="font-poppins text-secondary text-075 fw-bold mt-1 ls-05">BOARDING NOW</div>
                 <div className="font-inter text-danger mt-2 text-080 fw-bold">&darr; Across all active stops</div>
               </div>

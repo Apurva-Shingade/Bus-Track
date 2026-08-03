@@ -60,6 +60,7 @@ app.use('/api/admin', require('./Route/adminRoutes'));
 app.use('/api/admin-auth', require('./Route/adminAuthRoutes')); 
 app.use('/api/user', require('./Route/userRoutes'));
 app.use('/api/user-tickets', require('./Route/userTicketRoutes'));
+app.use('/api/ai', require('./Route/aiRoutes')); // Local Gemma AI Routes
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => console.log(`🚀 Server with Socket.IO running on port ${PORT}`));

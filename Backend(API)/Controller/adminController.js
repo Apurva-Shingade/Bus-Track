@@ -6,17 +6,25 @@ const Approval = require('../Model/Approval');
 // @access  Private/Admin
 const getMetrics = async (req, res) => {
   try {
-    // In a real app, these would be aggregations from your DB.
-    // We are mocking the counts here based on your UI design.
+    const UserTicket = require('../Model/UserTicket');
+    const PassengerRequest = require('../Model/PassengerRequest');
+
+    const activeGovtGps = await BusRoute.countDocuments({ status: 'LIVE', operator: { $regex: /msrtc|govt/i } });
+    const activeDrivers = await BusRoute.countDocuments({ status: 'LIVE', gpsTier: { $regex: /staff/i } });
+    const tickets = await UserTicket.find({ status: 'Upcoming' });
+    const passengersTravelling = tickets.reduce((acc, ticket) => acc + (ticket.seats || 1), 0);
+    const boardingNow = await PassengerRequest.countDocuments({ status: 'Pending' });
+
     const metrics = {
-      activeGovtGps: 142,
-      activeDrivers: 89,
-      passengersTravelling: 1204,
-      boardingNow: 76
+      activeGovtGps: activeGovtGps || 0,
+      activeDrivers: activeDrivers || 0,
+      passengersTravelling: passengersTravelling || 0,
+      boardingNow: boardingNow || 0
     };
     
     res.status(200).json({ success: true, data: metrics });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ success: false, message: 'Server Error' });
   }
 };
