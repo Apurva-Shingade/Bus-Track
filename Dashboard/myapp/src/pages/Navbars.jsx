@@ -40,6 +40,16 @@ const Navbars = () => {
           >
             Messages
           </Link>
+
+
+          <Link
+  to="/private-buses"
+  className={`admin-nav-link ${
+    location.pathname === "/private-buses" ? "active" : ""
+  }`}
+>
+  Private Buses
+</Link>
         </Nav>
 
         {/* Admin Profile Pill */}

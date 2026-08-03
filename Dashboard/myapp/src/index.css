@@ -120,3 +120,7 @@ body {
   border-radius: 8px;
   font-weight: 500;
 }
+.private-buses-page{
+    background-color:#f5f3f3;
+    min-height:100vh;
+}

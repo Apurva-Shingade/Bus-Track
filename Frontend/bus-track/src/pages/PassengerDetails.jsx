@@ -36,6 +36,10 @@ const PrivateBuses = () => {
         "http://localhost:5000/api/passenger/add",
         data
       );
+      const res = await axios.post(
+        "http://localhost:5000/api/passenger/add",
+        data
+      );
 
       alert(res.data.message);
       console.log(res.data);
