@@ -9,13 +9,8 @@ const transactionSchema = new mongoose.Schema({
 });
 
 const walletSchema = new mongoose.Schema({
-  userId: { 
-    type: mongoose.Schema.Types.ObjectId, 
-    ref: 'CommuterAccount', 
-    required: true, 
-    unique: true 
-  },
-  balance: { type: Number, default: 240 },
+  userId: { type: String, required: true, unique: true }, // Links to your User model
+  balance: { type: Number, default: 0 },
   transactions: [transactionSchema]
 }, { timestamps: true });
 

@@ -1,10 +1,11 @@
-import React from 'react';
-import { Container, Row, Col, Card, Button } from 'react-bootstrap';
+import React, { useState, useEffect } from 'react';
+import { Container, Row, Col, Card, Button, Spinner, Alert } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 
 // Local SVG image imports from assets/Images
-import wallet from '../assets/Images/wallet.svg';
-import points from '../assets/Images/points.svg';
+import walletIcon from '../assets/Images/wallet.svg';
+import pointsIcon from '../assets/Images/points.svg';
 import share from '../assets/Images/share.svg';
 import track from '../assets/Images/track.svg';
 import clock from '../assets/Images/clock.svg';
@@ -13,6 +14,92 @@ import crowd from '../assets/Images/crowd.svg';
 import '../index.css';
 
 const TransitWallet = () => {
+  const [wallet, setWallet] = useState({ balance: 0, transactions: [] });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  
+  // Button Loading States
+  const [isRedeeming, setIsRedeeming] = useState(false);
+  const [isAddingFunds, setIsAddingFunds] = useState(false);
+
+  // Mock User ID (In production, grab this from Auth context or localStorage)
+  const currentUserId = localStorage.getItem('userId') || 'test-user-123';
+
+  // Fetch Initial Wallet Data
+  useEffect(() => {
+    const fetchWalletData = async () => {
+      try {
+        const res = await axios.get(`http://localhost:5000/api/wallet/${currentUserId}`);
+        if (res.data.success) {
+          setWallet(res.data.data);
+        }
+      } catch (err) {
+        setError('Failed to load wallet data. Please check your connection.');
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchWalletData();
+  }, [currentUserId]);
+
+  // Handle Redeeming a Pass
+  const handleRedeemPass = async () => {
+    setIsRedeeming(true);
+    setError('');
+    try {
+      const res = await axios.post('http://localhost:5000/api/wallet/redeem', {
+        userId: currentUserId,
+        points: 50,
+        title: 'Standard MSRTC Travel Pass',
+        description: 'Redeemed 1 Day Pass'
+      });
+      
+      if (res.data.success) {
+        // Update UI instantly with new balance and transaction history
+        setWallet(res.data.data); 
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Error redeeming pass.');
+    } finally {
+      setIsRedeeming(false);
+    }
+  };
+
+  // Handle Adding Funds (Simulates a 100 PTS top-up)
+  const handleAddFunds = async () => {
+    setIsAddingFunds(true);
+    setError('');
+    try {
+      const res = await axios.post('http://localhost:5000/api/wallet/add-points', {
+        userId: currentUserId,
+        points: 100,
+        title: 'Wallet Top-Up',
+        description: 'Purchased 100 PTS'
+      });
+      
+      if (res.data.success) {
+        // Update UI instantly
+        setWallet(res.data.data); 
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Error adding funds.');
+    } finally {
+      setIsAddingFunds(false);
+    }
+  };
+
+  // Calculate equivalent standard travel passes (Assumes 1 pass = 50 pts)
+  const equivalentPasses = Math.floor(wallet.balance / 50);
+
+  // Helper function to pick the right icon based on transaction title/type
+  const getTransactionIcon = (title, type) => {
+    if (type === 'debit') return share;
+    if (title.toLowerCase().includes('crowd')) return crowd;
+    return track;
+  };
+
   return (
     <Container fluid className="py-4 px-4 px-lg-5 min-vh-100 d-flex justify-content-center" style={{ backgroundColor: '#e5e6e5' }}>
       <div className="w-100 max-w-900 mt-3">
@@ -28,6 +115,8 @@ const TransitWallet = () => {
           </div>
         </div>
 
+        {error && <Alert variant="danger" className="font-inter text-085 rounded-3">{error}</Alert>}
+
         <Row className="g-4">
           {/* TOP SECTION: Balance Card */}
           <Col xs={12}>
@@ -37,28 +126,58 @@ const TransitWallet = () => {
                 <Row className="align-items-center">
                   <Col md={7} className="mb-4 mb-md-0">
                     <div className="d-flex align-items-center gap-2 mb-2">
-                      <img src={wallet} alt="Wallet Icon" style={{ width: '36px', height: '36px', objectFit: 'contain', filter: 'brightness(0) invert(0.8)' }} />
+                      <img src={walletIcon} alt="Wallet Icon" style={{ width: '36px', height: '36px', objectFit: 'contain', filter: 'brightness(0) invert(0.8)' }} />
                       <div className="font-poppins text-075 text-light opacity-75 ls-1">AVAILABLE BALANCE</div>
                     </div>
+                    
                     <div className="d-flex align-items-baseline gap-2 mb-2">
-                      <span className="font-poppins fw-bolder text-white" style={{ fontSize: '3.5rem', lineHeight: '1' }}>240</span>
+                      {loading ? (
+                        <Spinner animation="border" variant="light" className="my-2" />
+                      ) : (
+                        <span className="font-poppins fw-bolder text-white" style={{ fontSize: '3.5rem', lineHeight: '1' }}>
+                          {wallet.balance}
+                        </span>
+                      )}
                       <span className="font-poppins text-warning-custom fw-bold fs-4">PTS</span>
                     </div>
-                    <div className="font-inter text-success-custom fw-bold text-090 d-flex align-items-center gap-2">
-                      <img src={points} alt="Passes" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
-                      <span>Equivalent to 4 standard travel passes</span>
-                    </div>
+                    
+                    {!loading && (
+                      <div className="font-inter text-success-custom fw-bold text-090 d-flex align-items-center gap-2">
+                        <img src={pointsIcon} alt="Passes" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
+                        <span>Equivalent to {equivalentPasses} standard travel passes</span>
+                      </div>
+                    )}
                   </Col>
                   
                   <Col md={5} className="text-md-end">
                     <div className="d-flex flex-column gap-3 align-items-md-end">
-                      <Button className="btn-custom-red border-0 font-poppins fw-bold px-4 py-3 rounded-3 shadow-sm w-100 w-md-auto d-flex align-items-center justify-content-center gap-2">
-                        <img src={points} alt="Redeem" style={{ width: '36px', height: '36px', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
-                        Redeem for Pass
+                      
+                      {/* REDEEM BUTTON */}
+                      <Button 
+                        disabled={wallet.balance < 50 || isRedeeming} 
+                        onClick={handleRedeemPass}
+                        className="btn-custom-red border-0 font-poppins fw-bold px-4 py-3 rounded-3 shadow-sm w-100 w-md-auto d-flex align-items-center justify-content-center gap-2"
+                      >
+                        {isRedeeming ? (
+                          <Spinner animation="border" size="sm" />
+                        ) : (
+                          <>
+                            <img src={pointsIcon} alt="Redeem" style={{ width: '36px', height: '36px', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
+                            Redeem for Pass
+                          </>
+                        )}
                       </Button>
-                      <Button variant="outline-light" className="font-poppins fw-bold px-4 py-2 rounded-3 w-100 w-md-auto">
-                        + Add Funds
+                      
+                      {/* ADD FUNDS BUTTON */}
+                      <Button 
+                        variant="outline-light" 
+                        onClick={handleAddFunds}
+                        disabled={isAddingFunds}
+                        className="font-poppins fw-bold px-4 py-2 rounded-3 w-100 w-md-auto d-flex align-items-center justify-content-center"
+                      >
+                        {isAddingFunds ? <Spinner animation="border" size="sm" /> : '+ Add Funds (100 PTS)'}
                       </Button>
+
                     </div>
                   </Col>
                 </Row>
@@ -94,7 +213,7 @@ const TransitWallet = () => {
           <Col md={6}>
             <Card className="border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
               <h6 className="font-poppins fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                <img src={wallet} alt="Using Wallet" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
+                <img src={walletIcon} alt="Using Wallet" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                 <span>Using your wallet</span>
               </h6>
               <ul className="list-unstyled font-inter text-secondary text-085 m-0 d-flex flex-column gap-3 mb-4">
@@ -129,56 +248,36 @@ const TransitWallet = () => {
               
               <div className="d-flex flex-column gap-3">
                 
-                {/* Transaction Item 1 */}
-                <div className="transaction-item p-3 border border-light rounded-3 d-flex justify-content-between align-items-center transition-all bg-white">
-                  <div className="d-flex align-items-center gap-3">
-                    <div className="transaction-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style={{ width: '48px', height: '48px' }}>
-                      <img src={track} alt="GPS Rebate" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
+                {loading ? (
+                  <div className="text-center py-4"><Spinner animation="border" variant="danger" /></div>
+                ) : wallet.transactions.length === 0 ? (
+                  <div className="text-center font-inter text-secondary py-4">No recent transactions found.</div>
+                ) : (
+                  wallet.transactions.map((tx) => (
+                    <div key={tx._id} className="transaction-item p-3 border border-light rounded-3 d-flex justify-content-between align-items-center transition-all bg-white">
+                      <div className="d-flex align-items-center gap-3">
+                        <div 
+                          className={`transaction-icon bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center ${tx.type === 'credit' ? 'bg-success' : 'bg-danger'}`} 
+                          style={{ width: '48px', height: '48px' }}
+                        >
+                          <img src={getTransactionIcon(tx.title, tx.type)} alt="Icon" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
+                        </div>
+                        <div>
+                          <div className="font-poppins fw-bold text-dark text-090 mb-1">{tx.title}</div>
+                          <div className="font-inter text-secondary text-075">
+                            {new Date(tx.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} • {tx.description}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-end">
+                        <div className={`font-poppins fw-bolder fs-5 ${tx.type === 'credit' ? 'text-success-custom' : 'text-danger-custom'}`}>
+                          {tx.type === 'credit' ? '+' : '-'}{tx.points}
+                        </div>
+                        <div className="font-inter text-secondary text-070 fw-bold">PTS</div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-poppins fw-bold text-dark text-090 mb-1">Crowdsourcing GPS Rebate</div>
-                      <div className="font-inter text-secondary text-075">23 June, 2026 • Live Tracking (PVT-PUN-BOM-88)</div>
-                    </div>
-                  </div>
-                  <div className="text-end">
-                    <div className="font-poppins fw-bolder text-success-custom fs-5">+20</div>
-                    <div className="font-inter text-secondary text-070 fw-bold">PTS</div>
-                  </div>
-                </div>
-
-                {/* Transaction Item 2 */}
-                <div className="transaction-item p-3 border border-light rounded-3 d-flex justify-content-between align-items-center transition-all bg-white">
-                  <div className="d-flex align-items-center gap-3">
-                    <div className="transaction-icon bg-danger bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style={{ width: '48px', height: '48px' }}>
-                      <img src={share} alt="Ticket Redemption" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
-                    </div>
-                    <div>
-                      <div className="font-poppins fw-bold text-dark text-090 mb-1">Private Bus Ticket Redemption</div>
-                      <div className="font-inter text-secondary text-075">20 June, 2026 • Neeta Travels (Pune to Mumbai)</div>
-                    </div>
-                  </div>
-                  <div className="text-end">
-                    <div className="font-poppins fw-bolder text-danger-custom fs-5">-50</div>
-                    <div className="font-inter text-secondary text-070 fw-bold">PTS</div>
-                  </div>
-                </div>
-
-                {/* Transaction Item 3 */}
-                <div className="transaction-item p-3 border border-light rounded-3 d-flex justify-content-between align-items-center transition-all bg-white">
-                  <div className="d-flex align-items-center gap-3">
-                    <div className="transaction-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style={{ width: '48px', height: '48px' }}>
-                      <img src={crowd} alt="Crowd Reporting" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
-                    </div>
-                    <div>
-                      <div className="font-poppins fw-bold text-dark text-090 mb-1">Crowd Level Reporting Bonus</div>
-                      <div className="font-inter text-secondary text-075">18 June, 2026 • Route 43 (Swargate)</div>
-                    </div>
-                  </div>
-                  <div className="text-end">
-                    <div className="font-poppins fw-bolder text-success-custom fs-5">+5</div>
-                    <div className="font-inter text-secondary text-070 fw-bold">PTS</div>
-                  </div>
-                </div>
+                  ))
+                )}
                 
               </div>
             </Card>

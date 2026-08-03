@@ -29,7 +29,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import StaffDashboard from "./pages/StaffDashboard";
 import EditProfile from "./pages/EditProfile";
 import TransitWallet from "./pages/TransitWallet";
-import FeedbackSupport from "./pages/FeedbackSupport";
+import WalletHistory from './pages/WalletHistory';
+import UserTickets from './pages/UserTickets';
 
 // Helper component to auto-scroll page to top on navigation
 const ScrollToTop = () => {
@@ -82,7 +83,8 @@ function App() {
         <Route path="/staff-dashboard" element={<StaffDashboard />} />
         <Route path="/edit-profile" element={<EditProfile />} />
         <Route path="/wallet" element={<TransitWallet />} />
-        <Route path="/feedback" element={<FeedbackSupport />} />
+        <Route path="/wallet-history" element={<WalletHistory />} />
+        <Route path="/my-tickets" element={<UserTickets />} />
       </Routes>
     </BrowserRouter>
   );

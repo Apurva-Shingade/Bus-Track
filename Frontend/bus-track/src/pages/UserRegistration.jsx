@@ -198,7 +198,7 @@ const UserRegistration = () => {
                 </Col>
               </Row>
 
-              {/* OTP Section (Visual Only for now) */}
+              {/* OTP Section (Visual Only for now)
               <Form.Group className="mb-4 mt-3">
                 <Form.Label className="form-label-custom font-poppins">OTP VERIFICATION</Form.Label>
                 <div className="d-flex align-items-center gap-3 flex-wrap">
@@ -217,7 +217,7 @@ const UserRegistration = () => {
                     Send OTP
                   </Button>
                 </div>
-              </Form.Group>
+              </Form.Group> */}
 
               {/* Terms Checkbox */}
               <Form.Group className="d-flex align-items-center mb-4 font-georgia">

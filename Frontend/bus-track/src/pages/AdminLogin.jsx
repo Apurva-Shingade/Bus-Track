@@ -1,6 +1,7 @@
-import React from 'react';
-import { Container, Row, Col, Form, Button, Card } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Container, Row, Col, Form, Button, Card, Alert, Spinner } from 'react-bootstrap';
+import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 import reports from "../assets/Images/reports.svg";
 import admin from "../assets/Images/admin.svg";
@@ -10,6 +11,44 @@ import bell from "../assets/Images/bell.svg";
 import '../index.css';
 
 const AdminLogin = () => {
+  const navigate = useNavigate();
+
+  // Form State
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  
+  // UI State
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleAdminLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const payload = { email, password, twoFactorCode };
+      // Sending request to our newly created, conflict-free auth route
+      const res = await axios.post('http://localhost:5000/api/admin-auth/login', payload);
+
+      if (res.data.success) {
+        // Securely store the JWT token and Admin ID
+        localStorage.setItem('adminToken', res.data.token);
+        localStorage.setItem('adminId', res.data.admin.id);
+        localStorage.setItem('role', res.data.admin.role);
+        
+        // Redirect to the Admin Dashboard upon successful login
+        navigate('/admin-dashboard');
+      }
+    } catch (err) {
+      // Extract error message from API response or provide a fallback
+      setError(err.response?.data?.message || 'Failed to connect to the server. Please check if the backend is running.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Container fluid className="admin-login-page p-0">
       <Row className="g-0 min-vh-100 w-100">
@@ -19,9 +58,7 @@ const AdminLogin = () => {
           lg={5}
           className="admin-left-panel d-none d-lg-flex flex-column align-items-center justify-content-center p-5 border-end"
         >
-
           <div className="text-center mb-5">
-            {/* ADJUSTED LOGO CONTAINER */}
             <div 
               className="login-logo-circle mx-auto d-flex align-items-center justify-content-center mb-3 bg-secondary bg-opacity-10 rounded-circle"
               style={{ width: '140px', height: '140px' }} 
@@ -114,7 +151,6 @@ const AdminLogin = () => {
             </Card>
 
           </div>
-
         </Col>
 
         {/* Right Panel (Admin Login Form) */}
@@ -123,7 +159,6 @@ const AdminLogin = () => {
           xs={12}
           className="d-flex align-items-center justify-content-center p-4 p-lg-5"
         >
-
           <div className="login-form-container">
 
             <div className="text-center mb-4">
@@ -169,7 +204,14 @@ const AdminLogin = () => {
               </Card.Body>
             </Card>
 
-            <Form>
+            {/* Error Message Display */}
+            {error && (
+              <Alert variant="danger" className="font-inter text-085 rounded-3 mb-4">
+                {error}
+              </Alert>
+            )}
+
+            <Form onSubmit={handleAdminLogin}>
 
               {/* Email */}
               <Form.Group className="mb-4">
@@ -179,6 +221,9 @@ const AdminLogin = () => {
                 <Form.Control
                   type="email"
                   placeholder="Enter your admin email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
                   className="form-control-custom border shadow-none py-2 font-inter"
                 />
               </Form.Group>
@@ -192,6 +237,9 @@ const AdminLogin = () => {
                   <Form.Control
                     type="password"
                     placeholder="••••••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
                     className="border-0 shadow-none py-2 font-inter w-100"
                   />
                   <Button
@@ -211,7 +259,11 @@ const AdminLogin = () => {
                 <div className="input-group-custom pe-3">
                   <Form.Control
                     type="text"
+                    maxLength="6"
                     placeholder="Enter 6-digit authenticator code"
+                    value={twoFactorCode}
+                    onChange={(e) => setTwoFactorCode(e.target.value)}
+                    required
                     className="border-0 shadow-none py-2 px-3 font-inter w-100"
                   />
                   <span className="text-secondary font-georgia text-nowrap text-085">
@@ -237,8 +289,12 @@ const AdminLogin = () => {
               </Form.Group>
 
               {/* Submit Button */}
-              <Button as={Link} to="/admin-dashboard" className="w-100 py-3 mb-4 btn-custom-red font-poppins text-white border-0 rounded-3 shadow-sm">
-                Sign In to Admin Portal &rarr;
+              <Button 
+                type="submit" 
+                disabled={loading} 
+                className="w-100 py-3 mb-4 btn-custom-red font-poppins text-white border-0 rounded-3 shadow-sm d-flex justify-content-center align-items-center"
+              >
+                {loading ? <Spinner animation="border" size="sm" /> : 'Sign In to Admin Portal \u2192'}
               </Button>
 
             </Form>
@@ -258,7 +314,6 @@ const AdminLogin = () => {
             </div>
 
           </div>
-
         </Col>
 
       </Row>

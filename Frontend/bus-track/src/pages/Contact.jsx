@@ -3,8 +3,12 @@ import { Container, Row, Col, Form, Button, Alert, Spinner, Card } from 'react-b
 import { Link } from 'react-router-dom';
 
 // Using local SVG logo asset
-import logo from "../assets/Images/admin.svg";
+import admin from "../assets/Images/admin.svg";
 import '../index.css';
+import logo from '../assets/Images/Bus-track-logo.svg'; 
+import share from '../assets/Images/share.svg';
+import location from '../assets/Images/location.svg';
+import telephone from '../assets/Images/telephone.svg';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -91,7 +95,7 @@ const Contact = () => {
             
             <div>
               <div className="mb-4">
-                <img src={logo} alt="Bus Track Logo" height="50" className="m-0" />
+                <img src={admin} alt="Bus Track Logo" height="50" className="m-0" />
               </div>
 
               <h2 className="welcome-title font-poppins fw-bolder text-dark mb-3" style={{ fontSize: '2.2rem', letterSpacing: '0.5px' }}>
@@ -107,7 +111,8 @@ const Contact = () => {
               {/* Office Info */}
               <div className="d-flex align-items-start gap-3">
                 <div className="d-flex align-items-center justify-content-center rounded-circle bg-white text-danger fw-bold flex-shrink-0 shadow-sm" style={{ width: '45px', height: '45px', border: '1px solid #d1d5db' }}>
-                  📍
+                  <img src={location} alt="Track" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+
                 </div>
                 <div>
                   <h6 className="m-0 fw-bold text-dark font-poppins text-090">Head Office</h6>
@@ -121,7 +126,7 @@ const Contact = () => {
               {/* Email Info */}
               <div className="d-flex align-items-start gap-3">
                 <div className="d-flex align-items-center justify-content-center rounded-circle bg-white text-danger fw-bold flex-shrink-0 shadow-sm" style={{ width: '45px', height: '45px', border: '1px solid #d1d5db' }}>
-                  ✉️
+                  <img src={share} alt="Track" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
                 </div>
                 <div>
                   <h6 className="m-0 fw-bold text-dark font-poppins text-090">Email Support</h6>
@@ -135,7 +140,8 @@ const Contact = () => {
               {/* Helpline Info */}
               <div className="d-flex align-items-start gap-3">
                 <div className="d-flex align-items-center justify-content-center rounded-circle bg-white text-danger fw-bold flex-shrink-0 shadow-sm" style={{ width: '45px', height: '45px', border: '1px solid #d1d5db' }}>
-                  📞
+                <img src={telephone} alt="Track" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+
                 </div>
                 <div>
                   <h6 className="m-0 fw-bold text-dark font-poppins text-090">Toll-Free Helpline</h6>
@@ -266,6 +272,63 @@ const Contact = () => {
           </Col>
 
         </Row>
+          <footer className="footer-main">
+                <Container fluid className="px-5">
+                  <Row className="mb-5">
+                    
+                    <Col lg={4} md={12} className="mb-5 mb-lg-0">
+                      <div className="d-flex align-items-center mb-3">
+                        <img src={logo} alt="Bus Mini Graphic" style={{ height: '55px', marginRight: '10px' }} />
+                      </div>
+                      <p className="text-secondary text-georgia" style={{ lineHeight: '1.6', maxWidth: '280px' }}>
+                        A crowd-powered, real-time bus tracking platform. Turning passengers into infrastructure.
+                      </p>
+                    </Col>
+        
+                    <Col lg={2} md={4} xs={6} className="mb-4 mb-md-0">
+                      <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>PLATFORM</h6>
+                      <div className="d-flex flex-column gap-3 text-georgia">
+                        <Link to="/track" className="link-no-decor text-secondary">Track Live</Link>
+                        <Link to="/routes" className="link-no-decor text-secondary">Routes</Link>
+                        <Link to="/book-bus" className="link-no-decor text-secondary">Book Bus</Link>
+                        <Link to="/wallet" className="link-no-decor text-secondary">Transit Points</Link>
+                      </div>
+                    </Col>
+        
+                    <Col lg={2} md={4} xs={6} className="mb-4 mb-md-0">
+                      <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>ACCOUNT</h6>
+                      <div className="d-flex flex-column gap-3 text-georgia">
+                        <Link to="/signup" className="link-no-decor text-secondary">User Registration</Link>
+                        <Link to="/staff-registration" className="link-no-decor text-secondary">Staff Registration</Link>
+                        <Link to="/admin-login" className="link-no-decor text-secondary">Admin Login</Link>
+                        <Link to="/staff-login" className="link-no-decor text-secondary">Staff Login</Link>
+                      </div>
+                    </Col>
+        
+                    <Col lg={2} md={4} xs={6}>
+                      <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>COMPANY</h6>
+                      <div className="d-flex flex-column gap-3 text-georgia">
+                        <Link to="/about" className="link-no-decor text-secondary">About</Link>
+                        <Link to="/privacy" className="link-no-decor text-secondary">Privacy Policy</Link>
+                        <Link to="/terms" className="link-no-decor text-secondary">Terms of Service</Link>
+                        <Link to="/contact" className="link-no-decor text-secondary">Contact</Link>
+                      </div>
+                    </Col>
+                  </Row>
+        
+                  <div className="pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center text-secondary text-georgia" style={{ borderTop: '1px solid #222222' }}>
+                    <div className="mb-3 mb-md-0">
+                      © 2026 BUS TRACK · G.P. Khamgaon
+                    </div>
+                    <div className="d-flex gap-4">
+                      <Link to="/privacy" className="link-no-decor text-secondary">Privacy Policy</Link>
+                      <Link to="/terms" className="link-no-decor text-secondary">Terms of Service</Link>
+                      <Link to="/contact" className="link-no-decor text-secondary">Contact</Link>
+                    </div>
+                  </div>
+        
+                </Container>
+              </footer>
       </Container>
     </>
   );

@@ -64,7 +64,8 @@ const Navbars = () => {
               <Button 
                 as={Link}
                 to="/signup"
-                variant="outline-light" 
+                variant="outline-dark" 
+                
                 className="px-4 py-2 font-poppins text-090 fw-bold border-secondary text-light rounded-3" 
               >
                 Sign Up

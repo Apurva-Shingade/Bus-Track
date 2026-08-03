@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { Container, Row, Col, Card, Form, Button, InputGroup, Badge } from "react-bootstrap";
-
 import axios from "axios";
 
 // Local SVG image imports from assets/Images
@@ -12,27 +11,22 @@ import BusLogo from "../assets/Images/BusLogo.svg";
 import share from "../assets/Images/share.svg";
 import points from "../assets/Images/points.svg";
 import logo from '../assets/Images/Bus-track-logo.svg';
-
 import "../index.css";
 
-
-
-  const PrivateBooking = () => {
+const PrivateBooking = () => {
   const navigate = useNavigate();
 
   const [buses, setBuses] = useState([]);
-
   const [from, setFrom] = useState("");
-const [to, setTo] = useState("");
-const [journeyDate, setJourneyDate] = useState("");
-
+  const [to, setTo] = useState("");
+  const [journeyDate, setJourneyDate] = useState("");
 
   useEffect(() => {
     axios
       .get("http://localhost:5000/api/private-booking")
       .then((res) => {
         console.log(res.data);   
-        setBuses(res.data.data);
+        setBuses(res.data.data || []);
       })
       .catch((err) => console.log(err));
   }, []);
@@ -44,7 +38,7 @@ const [journeyDate, setJourneyDate] = useState("");
           
           {/* LEFT PANEL - Search & Wallet */}
           <Col lg={4}>
-            <Card className="shadow-sm border-0 mb-4 p-4 rounded-4">
+            <Card className="shadow-sm border-0 mb-4 p-4 rounded-4 bg-white">
               <h3 className="fw-bold font-poppins text-dark m-0">Private Bus Booking</h3>
               <p className="text-muted font-inter mb-4 mt-1 text-085">Multi-Modal Private Operator Network</p>
 
@@ -57,12 +51,12 @@ const [journeyDate, setJourneyDate] = useState("");
                       <img src={explore} alt="From" style={{ width: '18px', height: '18px' }} />
                     </InputGroup.Text>
                     <Form.Control
-  type="text"
-  placeholder="Enter source city..."
-  value={from}
-  onChange={(e) => setFrom(e.target.value)}
-  className="border-start-0 py-2 font-inter fw-bold shadow-none"
-/>
+                      type="text"
+                      placeholder="Enter source city..."
+                      value={from}
+                      onChange={(e) => setFrom(e.target.value)}
+                      className="border-start-0 py-2 font-inter fw-bold shadow-none"
+                    />
                   </InputGroup>
                   
                   {/* SWAP ICON */}
@@ -78,13 +72,13 @@ const [journeyDate, setJourneyDate] = useState("");
                     <InputGroup.Text className="bg-white border-end-0 pe-1">
                       <img src={explore} alt="To" style={{ width: '18px', height: '18px' }} />
                     </InputGroup.Text>
-                   <Form.Control
-  type="text"
-  placeholder="Enter destination city..."
-  value={to}
-  onChange={(e) => setTo(e.target.value)}
-  className="border-start-0 py-2 font-inter shadow-none"
-/>
+                    <Form.Control
+                      type="text"
+                      placeholder="Enter destination city..."
+                      value={to}
+                      onChange={(e) => setTo(e.target.value)}
+                      className="border-start-0 py-2 font-inter shadow-none"
+                    />
                   </InputGroup>
                 </Form.Group>
 
@@ -96,14 +90,11 @@ const [journeyDate, setJourneyDate] = useState("");
                       <img src={clock} alt="Date" style={{ width: '18px', height: '18px' }} />
                     </InputGroup.Text>
                     <Form.Control
-  type="date"
-  value={journeyDate}
-  onChange={(e) => setJourneyDate(e.target.value)}
-  className="border-start-0 py-2 font-inter shadow-none"
-/>
-                    <InputGroup.Text className="bg-white border-start-0">
-                      <img src={clock} alt="Calendar" style={{ width: '18px', height: '18px' }} />
-                    </InputGroup.Text>
+                      type="date"
+                      value={journeyDate}
+                      onChange={(e) => setJourneyDate(e.target.value)}
+                      className="border-start-0 py-2 font-inter shadow-none"
+                    />
                   </InputGroup>
                 </Form.Group>
               </Form>
@@ -141,7 +132,7 @@ const [journeyDate, setJourneyDate] = useState("");
             </div>
 
             {/* FLEET CARD 1 - NEETA */}
-            <Card className="border-0 shadow-sm rounded-4 mb-3 p-3 transition-hover">
+            <Card className="border-0 shadow-sm rounded-4 mb-3 p-3 transition-hover bg-white">
               <Card.Body className="p-2">
                 <Row className="align-items-center g-3">
                   <Col lg={4}>
@@ -200,7 +191,7 @@ const [journeyDate, setJourneyDate] = useState("");
             </Card>
 
             {/* FLEET CARD 2 - VRL */}
-            <Card className="border-0 shadow-sm rounded-4 mb-4 p-3 transition-hover">
+            <Card className="border-0 shadow-sm rounded-4 mb-4 p-3 transition-hover bg-white">
               <Card.Body className="p-2">
                 <Row className="align-items-center g-3">
                   <Col lg={4}>
@@ -274,7 +265,7 @@ const [journeyDate, setJourneyDate] = useState("");
                         <p className="text-light opacity-75 font-inter text-075 mb-3" style={{ lineHeight: '1.6' }}>
                           Traditional hardware setups cost ₹15,000+ per bus. Private operators bypass physical trackers by using cross-referenced crowdsourced passenger coordinate tracking data pools instead.
                         </p>
-                        <Button variant="danger" className="rounded-3 px-3 py-1 font-poppins fw-bold border-0 text-075 opacity-75">
+                        <Button as={Link} to="/routes" variant="danger" className="rounded-3 px-3 py-1 font-poppins fw-bold border-0 text-075 opacity-75">
                           View Phase Roadmap
                         </Button>
                       </Card.Body>
@@ -300,6 +291,65 @@ const [journeyDate, setJourneyDate] = useState("");
           </Col>
         </Row>
       </Container>
+
+      {/* FOOTER SECTION */}
+      <footer className="footer-main">
+        <Container fluid className="px-5">
+          <Row className="mb-5">
+            
+            <Col lg={4} md={12} className="mb-5 mb-lg-0">
+              <div className="d-flex align-items-center mb-3">
+                <img src={logo} alt="Bus Mini Graphic" style={{ height: '55px', marginRight: '10px' }} />
+              </div>
+              <p className="text-secondary text-georgia" style={{ lineHeight: '1.6', maxWidth: '280px' }}>
+                A crowd-powered, real-time bus tracking platform. Turning passengers into infrastructure.
+              </p>
+            </Col>
+
+            <Col lg={2} md={4} xs={6} className="mb-4 mb-md-0">
+              <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>PLATFORM</h6>
+              <div className="d-flex flex-column gap-3 text-georgia">
+                <Link to="/track" className="link-no-decor text-secondary">Track Live</Link>
+                <Link to="/routes" className="link-no-decor text-secondary">Routes</Link>
+                <Link to="/book-bus" className="link-no-decor text-secondary">Book Bus</Link>
+                <Link to="/wallet" className="link-no-decor text-secondary">Transit Points</Link>
+              </div>
+            </Col>
+
+            <Col lg={2} md={4} xs={6} className="mb-4 mb-md-0">
+              <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>ACCOUNT</h6>
+              <div className="d-flex flex-column gap-3 text-georgia">
+                <Link to="/signup" className="link-no-decor text-secondary">User Registration</Link>
+                <Link to="/staff-registration" className="link-no-decor text-secondary">Staff Registration</Link>
+                <Link to="/admin-login" className="link-no-decor text-secondary">Admin Login</Link>
+                <Link to="/staff-login" className="link-no-decor text-secondary">Staff Login</Link>
+              </div>
+            </Col>
+
+            <Col lg={2} md={4} xs={6}>
+              <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>COMPANY</h6>
+              <div className="d-flex flex-column gap-3 text-georgia">
+                <Link to="/about" className="link-no-decor text-secondary">About</Link>
+                <Link to="/privacy" className="link-no-decor text-secondary">Privacy Policy</Link>
+                <Link to="/terms" className="link-no-decor text-secondary">Terms of Service</Link>
+                <Link to="/contact" className="link-no-decor text-secondary">Contact</Link>
+              </div>
+            </Col>
+          </Row>
+
+          <div className="pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center text-secondary text-georgia" style={{ borderTop: '1px solid #222222' }}>
+            <div className="mb-3 mb-md-0">
+              © 2026 BUS TRACK · G.P. Khamgaon
+            </div>
+            <div className="d-flex gap-4">
+              <Link to="/privacy" className="link-no-decor text-secondary">Privacy Policy</Link>
+              <Link to="/terms" className="link-no-decor text-secondary">Terms of Service</Link>
+              <Link to="/contact" className="link-no-decor text-secondary">Contact</Link>
+            </div>
+          </div>
+
+        </Container>
+      </footer>
     </div>
   );
 };
