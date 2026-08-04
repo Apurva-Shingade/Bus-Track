@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Card, Button, Spinner, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button, Spinner, Alert, Modal, Form } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 
@@ -21,6 +21,10 @@ const TransitWallet = () => {
   // Button Loading States
   const [isRedeeming, setIsRedeeming] = useState(false);
   const [isAddingFunds, setIsAddingFunds] = useState(false);
+  
+  // Payment Modal State
+  const [showPayment, setShowPayment] = useState(false);
+  const [paymentAmount, setPaymentAmount] = useState(100);
 
   // Mock User ID (In production, grab this from Auth context or localStorage)
   const currentUserId = localStorage.getItem('userId') || 'test-user-123';
@@ -67,21 +71,23 @@ const TransitWallet = () => {
     }
   };
 
-  // Handle Adding Funds (Simulates a 100 PTS top-up)
-  const handleAddFunds = async () => {
+  // Handle Adding Funds (Simulates a payment gateway)
+  const handleAddFunds = async (e) => {
+    e.preventDefault();
     setIsAddingFunds(true);
     setError('');
     try {
       const res = await axios.post('http://localhost:5000/api/wallet/add-points', {
         userId: currentUserId,
-        points: 100,
+        points: parseInt(paymentAmount) || 100,
         title: 'Wallet Top-Up',
-        description: 'Purchased 100 PTS'
+        description: `Purchased ${paymentAmount} PTS via Card`
       });
       
       if (res.data.success) {
         // Update UI instantly
-        setWallet(res.data.data); 
+        setWallet(res.data.data);
+        setShowPayment(false);
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Error adding funds.');
@@ -171,11 +177,10 @@ const TransitWallet = () => {
                       {/* ADD FUNDS BUTTON */}
                       <Button 
                         variant="outline-light" 
-                        onClick={handleAddFunds}
-                        disabled={isAddingFunds}
+                        onClick={() => setShowPayment(true)}
                         className="font-poppins fw-bold px-4 py-2 rounded-3 w-100 w-md-auto d-flex align-items-center justify-content-center"
                       >
-                        {isAddingFunds ? <Spinner animation="border" size="sm" /> : '+ Add Funds (100 PTS)'}
+                        + Buy Points
                       </Button>
 
                     </div>
@@ -285,6 +290,62 @@ const TransitWallet = () => {
 
         </Row>
       </div>
+
+      {/* Payment Gateway Modal */}
+      <Modal show={showPayment} onHide={() => setShowPayment(false)} centered>
+        <Modal.Header closeButton className="border-0 pb-0">
+          <Modal.Title className="font-poppins fw-bolder">Buy Transit Points</Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="p-4">
+          <Form onSubmit={handleAddFunds}>
+            <div className="bg-light p-3 rounded-3 mb-4 text-center border">
+              <span className="font-inter text-secondary text-085 d-block mb-1">Exchange Rate</span>
+              <strong className="font-poppins text-dark fs-5">₹1 = 1 PTS</strong>
+            </div>
+
+            <Form.Group className="mb-4">
+              <Form.Label className="font-poppins text-085 fw-bold text-secondary">AMOUNT TO PURCHASE</Form.Label>
+              <Form.Select 
+                value={paymentAmount} 
+                onChange={(e) => setPaymentAmount(e.target.value)}
+                className="py-2 bg-light border-0 font-inter fw-bold"
+              >
+                <option value={50}>50 PTS (₹50)</option>
+                <option value={100}>100 PTS (₹100)</option>
+                <option value={500}>500 PTS (₹500)</option>
+                <option value={1000}>1000 PTS (₹1000)</option>
+              </Form.Select>
+            </Form.Group>
+
+            <hr className="text-muted opacity-25 mb-4" />
+
+            <h6 className="font-poppins fw-bold mb-3">Simulated Payment Details</h6>
+            
+            <Form.Group className="mb-3">
+              <Form.Control type="text" placeholder="Card Number (Mock)" defaultValue="4242 4242 4242 4242" className="py-2 bg-light border-0" required />
+            </Form.Group>
+            
+            <Row className="g-3 mb-4">
+              <Col xs={6}>
+                <Form.Control type="text" placeholder="MM/YY" defaultValue="12/28" className="py-2 bg-light border-0" required />
+              </Col>
+              <Col xs={6}>
+                <Form.Control type="text" placeholder="CVC" defaultValue="123" className="py-2 bg-light border-0" required />
+              </Col>
+            </Row>
+
+            <Button 
+              type="submit" 
+              variant="dark" 
+              className="w-100 py-3 font-poppins fw-bold rounded-pill"
+              disabled={isAddingFunds}
+            >
+              {isAddingFunds ? <Spinner size="sm" /> : `Pay ₹${paymentAmount} Securely`}
+            </Button>
+          </Form>
+        </Modal.Body>
+      </Modal>
+
     </Container>
   );
 };

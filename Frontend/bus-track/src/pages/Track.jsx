@@ -233,9 +233,9 @@ const Track = () => {
               <h6 className="fw-bolder text-white mb-4 footer-heading font-poppins">ACCOUNT</h6>
               <div className="d-flex flex-column gap-3 font-inter">
                 <Link to="/signup" className="link-no-decor text-secondary">User Registration</Link>
-                <Link to="/staff-registration" className="link-no-decor text-secondary">Staff Registration</Link>
+                
                 <Link to="/admin-login" className="link-no-decor text-secondary">Admin Login</Link>
-                <Link to="/staff-login" className="link-no-decor text-secondary">Staff Login</Link>
+                
               </div>
             </Col>
 

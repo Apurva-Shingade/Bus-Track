@@ -66,7 +66,7 @@ const Sidebar = () => {
 
       {/* Admin Profile Pill at bottom */}
       <div className="position-absolute bottom-0 start-0 w-100 p-3">
-        <div className="d-flex align-items-center bg-secondary bg-opacity-25 p-2 rounded gap-2">
+        <div className="d-flex align-items-center bg-secondary bg-opacity-25 p-2 rounded gap-2 mb-2">
           <span className="rounded-circle d-flex align-items-center justify-content-center bg-danger text-white fw-bold" style={{width: '32px', height: '32px'}}>
             A
           </span>
@@ -75,6 +75,18 @@ const Sidebar = () => {
             <div className="font-inter text-070 text-white-50">Online</div>
           </div>
         </div>
+        <button 
+          className="btn btn-outline-danger w-100 font-poppins d-flex align-items-center justify-content-center gap-2 py-2"
+          onClick={() => {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminId');
+            localStorage.removeItem('role');
+            window.location.href = 'http://localhost:5173/logout';
+          }}
+        >
+          <span className="icon fs-6">🚪</span>
+          Logout
+        </button>
       </div>
     </div>
   );

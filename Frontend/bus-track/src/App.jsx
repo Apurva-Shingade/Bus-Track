@@ -14,14 +14,15 @@ import Contact from "./pages/Contact"; // <-- NEW IMPORT
 import UserRegistration from "./pages/UserRegistration";
 import StaffRegistration from "./pages/StaffRegistration";
 import UserLogin from "./pages/UserLogin";
-import StaffLogin from "./pages/StaffLogin";
 import AdminLogin from "./pages/AdminLogin";
+import Logout from "./pages/Logout"; // <-- ADDED LOGOUT
 
 // Tracking & Booking Pages
 import LiveTrackerGovt from "./pages/LiveTrackerGovt";
 import LiveTrackerPrivate from "./pages/LiveTrackerPrivate";
 import PrivateBooking from "./pages/PrivateBooking";
 import PassengerDetails from "./pages/PassengerDetails";
+import DigitalPass from "./pages/DigitalPass";
 
 // Account & Dashboard Sub-Pages
 import AccountDashboard from "./pages/AccountDashboard";
@@ -62,8 +63,8 @@ function App() {
 
         {/* User & Staff Authentication */}
         <Route path="/login" element={<UserLogin />} />
-        <Route path="/staff-login" element={<StaffLogin />} /> 
         <Route path="/admin-login" element={<AdminLogin />} />
+        <Route path="/logout" element={<Logout />} />
         
         {/* Registration Paths */}
         <Route path="/signup" element={<UserRegistration />} />
@@ -76,6 +77,7 @@ function App() {
         <Route path="/tracker-private" element={<LiveTrackerPrivate />} />
         <Route path="/private-buses" element={<PassengerDetails />} />
         <Route path="/checkout" element={<PassengerDetails />} />
+        <Route path="/digital-pass" element={<DigitalPass />} />
 
         {/* Account & Dashboards */}
         <Route path="/account" element={<AccountDashboard />} />

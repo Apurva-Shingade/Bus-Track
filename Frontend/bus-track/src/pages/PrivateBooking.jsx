@@ -311,9 +311,9 @@ const PrivateBooking = () => {
               <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>ACCOUNT</h6>
               <div className="d-flex flex-column gap-3 text-georgia">
                 <Link to="/signup" className="link-no-decor text-secondary">User Registration</Link>
-                <Link to="/staff-registration" className="link-no-decor text-secondary">Staff Registration</Link>
+                
                 <Link to="/admin-login" className="link-no-decor text-secondary">Admin Login</Link>
-                <Link to="/staff-login" className="link-no-decor text-secondary">Staff Login</Link>
+                
               </div>
             </Col>
 

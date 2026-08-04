@@ -14,8 +14,8 @@ const predictDelay = async (req, res) => {
 
   try {
     // Assuming Gemma is hosted locally via Ollama default port 11434
-    const response = await axios.post('http://localhost:11434/api/generate', {
-      model: 'gemma',
+    const response = await axios.post('http://127.0.0.1:11434/api/generate', {
+      model: 'gemma4:e2b',
       prompt: prompt,
       stream: false
     });
@@ -38,8 +38,8 @@ const getSmartInsight = async (req, res) => {
   const { context } = req.body;
 
   try {
-    const response = await axios.post('http://localhost:11434/api/generate', {
-      model: 'gemma',
+    const response = await axios.post('http://127.0.0.1:11434/api/generate', {
+      model: 'gemma4:e2b',
       prompt: `Based on the following transit data: "${context}". Provide a brief actionable insight for the transport administrator to improve efficiency.`,
       stream: false
     });
@@ -51,4 +51,24 @@ const getSmartInsight = async (req, res) => {
   }
 };
 
-module.exports = { predictDelay, getSmartInsight };
+// @desc    General chat for User on Contact Page
+// @route   POST /api/ai/chat
+// @access  Public
+const chat = async (req, res) => {
+  const { message } = req.body;
+  if (!message) return res.status(400).json({ success: false, message: 'Message is required' });
+
+  try {
+    const response = await axios.post('http://127.0.0.1:11434/api/generate', {
+      model: 'gemma4:e2b',
+      prompt: `You are an AI assistant for Bus-Track. Answer the user's question briefly and helpfully.\nUser: ${message}\nAssistant:`,
+      stream: false
+    });
+    res.status(200).json({ success: true, data: response.data.response });
+  } catch (error) {
+    console.error('Error connecting to local AI model:', error.message);
+    res.status(500).json({ success: false, message: 'AI model offline', error: error.message });
+  }
+};
+
+module.exports = { predictDelay, getSmartInsight, chat };

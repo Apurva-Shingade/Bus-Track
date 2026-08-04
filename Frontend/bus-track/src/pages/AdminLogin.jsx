@@ -38,8 +38,8 @@ const AdminLogin = () => {
         localStorage.setItem('adminId', res.data.admin.id);
         localStorage.setItem('role', res.data.admin.role);
         
-        // Redirect to the Admin Dashboard upon successful login
-        navigate('/admin-dashboard');
+        // Redirect to the external Admin Dashboard app in Dashboard folder
+        window.location.href = 'http://localhost:5174';
       }
     } catch (err) {
       // Extract error message from API response or provide a fallback
@@ -175,9 +175,7 @@ const AdminLogin = () => {
               <Link to="/login" className="role-link inactive-role">
                 User
               </Link>
-              <Link to="/staff-login" className="role-link inactive-role">
-                Staff
-              </Link>
+              
               <div className="role-link active-role">
                 Admin
               </div>

@@ -41,4 +41,16 @@ const getMyTickets = async (req, res) => {
   }
 };
 
-module.exports = { getMyTickets };
+// @desc Add a ticket for a user
+// @route POST /api/user-tickets/add
+const addTicket = async (req, res) => {
+  try {
+    const ticket = new UserTicket(req.body);
+    await ticket.save();
+    res.status(201).json({ success: true, data: ticket, message: "Ticket successfully added" });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+module.exports = { getMyTickets, addTicket };

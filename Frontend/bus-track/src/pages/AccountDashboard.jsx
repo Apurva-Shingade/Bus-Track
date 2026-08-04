@@ -46,7 +46,10 @@ const AccountDashboard = () => {
 
   const handleSignOut = () => {
     localStorage.removeItem('userId');
+    localStorage.removeItem('staffId');
+    localStorage.removeItem('adminId');
     localStorage.removeItem('token');
+    localStorage.removeItem('role');
     navigate('/login');
   };
 
@@ -131,7 +134,7 @@ const AccountDashboard = () => {
 
               {/* My Bookings */}
               <Col md={6}>
-                <Card as={Link} to="/my-bookings" className="account-feature-card h-100 border-0 shadow-sm rounded-4 text-decoration-none p-4 bg-white">
+                <Card as={Link} to="/my-tickets" className="account-feature-card h-100 border-0 shadow-sm rounded-4 text-decoration-none p-4 bg-white">
                   <div className="d-flex align-items-center mb-3">
                     <div className="feature-icon-box me-3">
                       <img src={commuter} alt="My Bookings" className="feature-image" />
@@ -146,7 +149,7 @@ const AccountDashboard = () => {
 
               {/* Transaction Statement */}
               <Col md={6}>
-                <Card as={Link} to="/transactions" className="account-feature-card h-100 border-0 shadow-sm rounded-4 text-decoration-none p-4 bg-white">
+                <Card as={Link} to="/wallet-history" className="account-feature-card h-100 border-0 shadow-sm rounded-4 text-decoration-none p-4 bg-white">
                   <div className="d-flex align-items-center mb-3">
                     <div className="feature-icon-box me-3">
                       <img src={clock} alt="Transaction Statement" className="feature-image" />
@@ -202,9 +205,9 @@ const AccountDashboard = () => {
               <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>ACCOUNT</h6>
               <div className="d-flex flex-column gap-3 text-georgia">
                 <Link to="/signup" className="link-no-decor text-secondary">User Registration</Link>
-                <Link to="/staff-registration" className="link-no-decor text-secondary">Staff Registration</Link>
+                
                 <Link to="/admin-login" className="link-no-decor text-secondary">Admin Login</Link>
-                <Link to="/staff-login" className="link-no-decor text-secondary">Staff Login</Link>
+                
               </div>
             </Col>
 

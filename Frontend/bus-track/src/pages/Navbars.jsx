@@ -6,6 +6,26 @@ import logo from '../assets/Images/Bus-track-logo.svg';
 const Navbars = () => {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
+  
+  const userId = localStorage.getItem("userId");
+  const adminId = localStorage.getItem("adminId");
+  const staffId = localStorage.getItem("staffId"); // Or whatever staff auth uses
+  
+  const isLoggedIn = !!(userId || adminId || staffId);
+  
+  let profileLink = "/account";
+  let profileName = "Profile";
+  
+  if (adminId) {
+    profileLink = "/admin-dashboard";
+    profileName = "Admin";
+  } else if (staffId) {
+    profileLink = "/staff-dashboard";
+    profileName = "Staff";
+  } else if (userId) {
+    profileLink = "/account";
+    profileName = "User"; // You can replace with actual name if stored in localStorage
+  }
 
   return (
     <Navbar sticky="top" data-bs-theme="dark" className="navbar-main py-0 shadow-sm">
@@ -59,13 +79,12 @@ const Navbars = () => {
         </Nav>
 
         <div className="d-flex align-items-center gap-3 font-inter">
-          {isHomePage ? (
+          {!isLoggedIn ? (
             <>
               <Button 
                 as={Link}
                 to="/signup"
                 variant="outline-dark" 
-                
                 className="px-4 py-2 font-poppins text-090 fw-bold border-secondary text-light rounded-3" 
               >
                 Sign Up
@@ -78,15 +97,25 @@ const Navbars = () => {
                 Login
               </Button>
             </>
-          ) : (
-            <Link 
-              to="/account"
+          ) : adminId ? (
+            <a 
+              href="http://localhost:5174"
               className="d-flex align-items-center gap-2 px-3 py-1 font-poppins text-085 fw-bold border border-secondary text-light text-decoration-none rounded-pill nav-profile-link" 
             >
               <span className="bg-danger rounded-circle d-inline-flex align-items-center justify-content-center text-white nav-profile-avatar">
-                G
+                {profileName.charAt(0)}
               </span>
-              Gaurav 
+              {profileName} 
+            </a>
+          ) : (
+            <Link 
+              to={profileLink}
+              className="d-flex align-items-center gap-2 px-3 py-1 font-poppins text-085 fw-bold border border-secondary text-light text-decoration-none rounded-pill nav-profile-link" 
+            >
+              <span className="bg-danger rounded-circle d-inline-flex align-items-center justify-content-center text-white nav-profile-avatar">
+                {profileName.charAt(0)}
+              </span>
+              {profileName} 
             </Link>
           )}
         </div>

@@ -112,9 +112,6 @@ const UserLogin = () => {
               <div className="role-link active-role bg-dark text-white rounded-3 py-2 text-center w-100 fw-bold cursor-pointer">
                 User
               </div>
-              <Link to="/staff-login" className="role-link inactive-role text-secondary py-2 text-center w-100 text-decoration-none fw-bold">
-                Staff
-              </Link>
               <Link to="/admin-login" className="role-link inactive-role text-secondary py-2 text-center w-100 text-decoration-none fw-bold">
                 Admin
               </Link>

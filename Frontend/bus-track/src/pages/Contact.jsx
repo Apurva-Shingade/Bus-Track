@@ -21,8 +21,42 @@ const Contact = () => {
   const [status, setStatus] = useState({ type: '', message: '' });
   const [loading, setLoading] = useState(false);
 
+  const [chatHistory, setChatHistory] = useState([]);
+  const [chatMessage, setChatMessage] = useState('');
+  const [chatLoading, setChatLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('email'); // 'email' or 'chat'
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleChatSubmit = async (e) => {
+    e.preventDefault();
+    if (!chatMessage.trim()) return;
+
+    const userMessage = chatMessage;
+    setChatHistory([...chatHistory, { role: 'user', content: userMessage }]);
+    setChatMessage('');
+    setChatLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:5000/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: userMessage })
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        setChatHistory(prev => [...prev, { role: 'assistant', content: result.data }]);
+      } else {
+        setChatHistory(prev => [...prev, { role: 'assistant', content: "Sorry, I'm having trouble connecting to the system right now." }]);
+      }
+    } catch (error) {
+      setChatHistory(prev => [...prev, { role: 'assistant', content: "Error connecting to AI server." }]);
+    } finally {
+      setChatLoading(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -83,6 +117,13 @@ const Contact = () => {
           .offwhite-contact-select:focus {
             border-color: #dc2626 !important;
             box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+          }
+          .fade-in-section {
+            animation: fadeIn 0.4s ease-in-out;
+          }
+          @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
           }
         `}
       </style>
@@ -162,16 +203,36 @@ const Contact = () => {
 
           </Col>
 
-          {/* Right Panel - Contact Form */}
-          <Col lg={8} xs={12} className="d-flex align-items-center justify-content-center p-4 p-lg-5">
+          {/* Right Panel - Contact & Chat */}
+          <Col lg={8} xs={12} className="d-flex align-items-center justify-content-center p-4 p-lg-5 position-relative">
             <div className="w-100" style={{ maxWidth: '750px' }}>
               
-              <div className="mb-4 text-center text-lg-start">
-                <h2 className="sign-in-title font-poppins text-dark fw-bold fs-2">Send us a Message</h2>
-                <p className="sign-in-subtitle font-georgia text-secondary text-085">Fill out the form below and we will get back to you shortly.</p>
+              {/* Toggle Switch */}
+              <div className="d-flex p-1 mb-5 mx-auto mx-lg-0 role-toggle font-poppins bg-white rounded-3 shadow-sm border" style={{ maxWidth: '400px' }}>
+                <div 
+                  className={`role-link rounded-3 py-2 text-center w-100 fw-bold cursor-pointer ${activeTab === 'email' ? 'bg-dark text-white' : 'text-secondary bg-white'}`}
+                  onClick={() => setActiveTab('email')}
+                  style={{ transition: 'all 0.3s ease' }}
+                >
+                  ✉️ Email Support
+                </div>
+                <div 
+                  className={`role-link rounded-3 py-2 text-center w-100 fw-bold cursor-pointer ${activeTab === 'chat' ? 'bg-danger text-white' : 'text-secondary bg-white'}`}
+                  onClick={() => setActiveTab('chat')}
+                  style={{ transition: 'all 0.3s ease' }}
+                >
+                  🤖 Ask AI
+                </div>
               </div>
 
-              <Card className="border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+              {activeTab === 'email' ? (
+                <div className="fade-in-section">
+                  <div className="mb-4 text-center text-lg-start">
+                    <h2 className="sign-in-title font-poppins text-dark fw-bold fs-2">Send us a Message</h2>
+                    <p className="sign-in-subtitle font-georgia text-secondary text-085">Fill out the form below and we will get back to you shortly.</p>
+                  </div>
+
+                  <Card className="border-0 shadow-sm rounded-4 overflow-hidden bg-white">
                 <div style={{ height: '4px', backgroundColor: '#dc2626', width: '100%' }}></div>
                 
                 <Card.Body className="p-4 p-md-5">
@@ -267,8 +328,70 @@ const Contact = () => {
                   </Form>
                 </Card.Body>
               </Card>
+              </div>
+            ) : (
+              <div className="fade-in-section">
+                <div className="mb-4 text-center text-lg-start">
+                  <h2 className="sign-in-title font-poppins text-dark fw-bold fs-2">Ask our AI Assistant</h2>
+                  <p className="sign-in-subtitle font-georgia text-secondary text-085">Powered by Gemma - Get instant answers to your transit questions.</p>
+                </div>
+
+                <Card className="border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                  <div style={{ height: '4px', backgroundColor: '#dc2626', width: '100%' }}></div>
+                  <Card.Body className="p-4 p-md-5">
+                    <div 
+                      className="chat-history mb-4 p-3 bg-light rounded-3 d-flex flex-column" 
+                      style={{ height: '350px', overflowY: 'auto', border: '1px solid #e5e7eb' }}
+                    >
+                      {chatHistory.length === 0 ? (
+                        <div className="text-center my-auto">
+                          <div className="fs-1 mb-2">🤖</div>
+                          <p className="text-secondary font-inter m-0 fw-bold">
+                            Hi! I am the Bus Track AI.
+                          </p>
+                          <small className="text-secondary font-georgia">How can I help you today?</small>
+                        </div>
+                      ) : (
+                        chatHistory.map((chat, idx) => (
+                          <div key={idx} className={`mb-3 d-flex ${chat.role === 'user' ? 'justify-content-end' : 'justify-content-start'}`}>
+                            <div 
+                              className={`p-3 rounded-3 font-inter text-085 shadow-sm ${chat.role === 'user' ? 'bg-danger text-white' : 'bg-white border'}`}
+                              style={{ maxWidth: '85%', lineHeight: '1.5' }}
+                            >
+                              {chat.content}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                    
+                    <Form onSubmit={handleChatSubmit}>
+                      <div className="d-flex gap-2">
+                        <Form.Control
+                          type="text"
+                          value={chatMessage}
+                          onChange={(e) => setChatMessage(e.target.value)}
+                          placeholder="Type your question here..."
+                          className="offwhite-contact-input font-inter flex-grow-1"
+                          disabled={chatLoading}
+                        />
+                        <Button 
+                          type="submit" 
+                          variant="danger" 
+                          className="px-4 font-poppins fw-bold rounded-3 d-flex align-items-center justify-content-center shadow-sm"
+                          disabled={chatLoading || !chatMessage.trim()}
+                        >
+                          {chatLoading ? <Spinner size="sm" animation="border" /> : 'Send'}
+                        </Button>
+                      </div>
+                    </Form>
+                  </Card.Body>
+                </Card>
+              </div>
+            )}
 
             </div>
+
           </Col>
 
         </Row>
@@ -299,9 +422,9 @@ const Contact = () => {
                       <h6 className="fw-bolder text-white mb-4" style={{ letterSpacing: '0.5px' }}>ACCOUNT</h6>
                       <div className="d-flex flex-column gap-3 text-georgia">
                         <Link to="/signup" className="link-no-decor text-secondary">User Registration</Link>
-                        <Link to="/staff-registration" className="link-no-decor text-secondary">Staff Registration</Link>
+                        
                         <Link to="/admin-login" className="link-no-decor text-secondary">Admin Login</Link>
-                        <Link to="/staff-login" className="link-no-decor text-secondary">Staff Login</Link>
+                        
                       </div>
                     </Col>
         
