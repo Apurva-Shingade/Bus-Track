@@ -53,7 +53,7 @@ const Sidebar = () => {
           </Link>
         </li>
 
-        <li className="nav-item">
+        {/* <li className="nav-item">
           <Link 
             to="/dashboard/staff" 
             className={`nav-link text-white rounded d-flex align-items-center gap-3 px-3 py-2 ${location.pathname === '/dashboard/staff' ? 'bg-danger shadow-sm' : ''}`}
@@ -61,7 +61,7 @@ const Sidebar = () => {
             <span className="icon fs-5">👨‍💼</span>
             <span>Staff (Approval)</span>
           </Link>
-        </li>
+        </li> */}
       </ul>
 
       {/* Admin Profile Pill at bottom */}

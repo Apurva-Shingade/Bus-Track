@@ -18,15 +18,23 @@ const getProfile = async (req, res) => {
 // @route   PUT /api/user/profile/:id
 const updateProfile = async (req, res) => {
   try {
-    const { fullName, dob, email, mobileNumber, homeAddress, city, pincode } = req.body;
+    const { fullName, dob, email, mobileNumber, homeAddress, city, pincode, removeImage } = req.body;
 
     const nameParts = fullName ? fullName.trim().split(' ') : ['', ''];
     const firstName = nameParts[0] || '';
     const lastName = nameParts.slice(1).join(' ') || '';
 
+    const updateData = { firstName, lastName, dob, email, mobileNumber, homeAddress, city, pincode };
+
+    if (req.file) {
+      updateData.profileImage = `/uploads/profiles/${req.file.filename}`;
+    } else if (removeImage === 'true') {
+      updateData.profileImage = '';
+    }
+
     const updatedUser = await CommuterAccount.findByIdAndUpdate(
       req.params.id,
-      { firstName, lastName, dob, email, mobileNumber, homeAddress, city, pincode },
+      updateData,
       { new: true, runValidators: true }
     ).select('-password');
 

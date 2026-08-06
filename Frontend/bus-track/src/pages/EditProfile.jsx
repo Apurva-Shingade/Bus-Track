@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Container, Row, Col, Form, Button, Card, Alert, Spinner } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -23,6 +23,10 @@ const EditProfile = () => {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState({ type: '', message: '' });
 
+  const [profileImageFile, setProfileImageFile] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
+  const fileInputRef = useRef(null);
+
   useEffect(() => {
     const fetchProfile = async () => {
       if (!userId) {
@@ -43,6 +47,9 @@ const EditProfile = () => {
             city: user.city || '',
             pincode: user.pincode || ''
           });
+          if (user.profileImage) {
+            setPreviewImage(`http://localhost:5000${user.profileImage}`);
+          }
         }
       } catch (error) {
         setStatus({ type: 'danger', message: 'Failed to fetch profile details.' });
@@ -58,13 +65,39 @@ const EditProfile = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setProfileImageFile(file);
+      setPreviewImage(URL.createObjectURL(file));
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setProfileImageFile(null);
+    setPreviewImage(null);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus({ type: '', message: '' });
     setSaving(true);
 
+    const submitData = new FormData();
+    Object.keys(formData).forEach(key => {
+      submitData.append(key, formData[key]);
+    });
+    
+    if (profileImageFile) {
+      submitData.append('profileImage', profileImageFile);
+    } else if (previewImage === null) {
+      submitData.append('removeImage', 'true');
+    }
+
     try {
-      const res = await axios.put(`http://localhost:5000/api/user/profile/${userId}`, formData);
+      const res = await axios.put(`http://localhost:5000/api/user/profile/${userId}`, submitData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
       if (res.data.success) {
         setStatus({ type: 'success', message: res.data.message });
         setTimeout(() => navigate('/account'), 1500);
@@ -112,10 +145,14 @@ const EditProfile = () => {
               {/* Profile Picture Upload Section */}
               <div className="d-flex flex-column flex-md-row align-items-center gap-4 mb-5 pb-4 border-bottom">
                 <div className="position-relative">
-                  <div className="avatar-upload-circle font-poppins fw-bolder fs-1 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style={{ width: '80px', height: '80px' }}>
-                    {formData.fullName ? formData.fullName.charAt(0).toUpperCase() : 'U'}
+                  <div className="avatar-upload-circle font-poppins fw-bolder fs-1 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center overflow-hidden" style={{ width: '80px', height: '80px' }}>
+                    {previewImage ? (
+                      <img src={previewImage} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      formData.fullName ? formData.fullName.charAt(0).toUpperCase() : 'U'
+                    )}
                   </div>
-                  <div className="avatar-edit-badge shadow-sm">
+                  <div className="avatar-edit-badge shadow-sm" onClick={() => fileInputRef.current?.click()} style={{ cursor: 'pointer' }}>
                     <img src={edit} alt="Edit Profile" className="feature-image" />
                   </div>
                 </div>
@@ -123,10 +160,17 @@ const EditProfile = () => {
                   <h6 className="font-poppins fw-bold text-dark mb-1">Profile Picture</h6>
                   <p className="font-inter text-secondary text-075 mb-3">PNG, JPEG under 5MB</p>
                   <div className="d-flex gap-2 justify-content-center justify-content-md-start">
-                    <Button variant="outline-dark" size="sm" className="font-poppins fw-bold text-075 px-3">
+                    <input 
+                      type="file" 
+                      accept="image/png, image/jpeg" 
+                      ref={fileInputRef} 
+                      style={{ display: 'none' }} 
+                      onChange={handleImageChange} 
+                    />
+                    <Button variant="outline-dark" size="sm" className="font-poppins fw-bold text-075 px-3" onClick={() => fileInputRef.current?.click()}>
                       Upload New
                     </Button>
-                    <Button variant="outline-danger" size="sm" className="font-poppins fw-bold text-075 px-3 border-0">
+                    <Button variant="outline-danger" size="sm" className="font-poppins fw-bold text-075 px-3 border-0" onClick={handleRemoveImage}>
                       Remove
                     </Button>
                   </div>

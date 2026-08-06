@@ -6,7 +6,8 @@ const {
   getRoutes, 
   createRoute, 
   getFleetStatus, 
-  updateLiveLocation 
+  updateLiveLocation,
+  deleteRoute
 } = require('../Controller/routeController');
 
 // GET request for Users to search routes
@@ -20,5 +21,8 @@ router.get('/fleet-status', getFleetStatus);
 
 // POST request for Socket.IO location updates
 router.post('/update-location', updateLiveLocation);
+
+// Delete a route entirely (End Journey)
+router.delete('/:busNumber', deleteRoute);
 
 module.exports = router;

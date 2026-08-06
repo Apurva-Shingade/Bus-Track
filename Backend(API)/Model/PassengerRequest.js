@@ -14,7 +14,10 @@ const passengerRequestSchema = new mongoose.Schema({
   crowdStatus: { type: String, enum: ['Empty', 'Moderate', 'Full'], default: 'Moderate' },
   locationUpdate: { type: String, default: 'Location update submitted' },
   status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' },
-  pointsCredited: { type: Boolean, default: false }
+  pointsCredited: { type: Boolean, default: false },
+  userId: { type: String },
+  lat: { type: Number },
+  lng: { type: Number }
 }, { timestamps: true });
 
 module.exports = mongoose.model('PassengerRequest', passengerRequestSchema);    

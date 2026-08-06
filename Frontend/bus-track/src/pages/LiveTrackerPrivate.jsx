@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
+import { Badge, Button, Form, Row, Col, Spinner, Alert, Modal, Toast, ToastContainer } from 'react-bootstrap';
 import axios from 'axios';
 import { io } from 'socket.io-client';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+import RoutingMachine from '../components/RoutingMachine';
 
 import bell from '../assets/Images/bell.svg';
 import target from '../assets/Images/target.svg';
@@ -11,6 +15,17 @@ import track from '../assets/Images/track.svg';
 import explore from '../assets/Images/explore.svg';
 
 const socket = io('http://localhost:5000');
+
+// Component to handle auto-zooming
+const MapFlyTo = ({ center }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (center) {
+      map.flyTo(center, 13, { animate: true, duration: 1.5 });
+    }
+  }, [center, map]);
+  return null;
+};
 
 const LiveTrackerPrivate = () => {
   const [activeMode, setActiveMode] = useState('travelling');
@@ -26,21 +41,90 @@ const LiveTrackerPrivate = () => {
   const [busNumber, setBusNumber] = useState('');
   const [busType, setBusType] = useState('Neeta Travels');
   const [crowdStatus, setCrowdStatus] = useState('Moderate');
+  const [broadcastFrom, setBroadcastFrom] = useState('');
+  const [broadcastTo, setBroadcastTo] = useState('');
   const [broadcastLoading, setBroadcastLoading] = useState(false);
   const [broadcastMsg, setBroadcastMsg] = useState({ type: '', text: '' });
 
+  // Add Route & Board Bus State
+  const [showAddRoute, setShowAddRoute] = useState(false);
+  const [newRoute, setNewRoute] = useState({ busNumber: '', routeName: '', capacity: 40 });
+  const [addRouteLoading, setAddRouteLoading] = useState(false);
+  const [boardLoading, setBoardLoading] = useState(false);
+
+  // Search Modal State
+  const [showSearchModal, setShowSearchModal] = useState(false);
+
+  // Maharashtra Cities for Autocomplete
+  const maharashtraCities = [
+    "Mumbai", "Pune", "Nagpur", "Nashik", "Chhatrapati Sambhajinagar", 
+    "Solapur", "Amravati", "Kolhapur", "Nanded", "Sangli", 
+    "Jalgaon", "Akola", "Latur", "Dhule", "Ahmednagar", 
+    "Chandrapur", "Parbhani", "Jalna", "Bhusawal", "Navi Mumbai", 
+    "Thane", "Kalyan", "Vasai", "Virar", "Mira-Bhayandar", "Bhiwandi"
+  ];
+
+  // Journey Lifecycle
+  const [activeJourney, setActiveJourney] = useState(false);
+  const [watchId, setWatchId] = useState(null);
+  const [userLocation, setUserLocation] = useState(null);
+  const [showShareToast, setShowShareToast] = useState(false);
+
+  const getPassedStopsCount = (bus) => {
+    if (!bus.currentLocation || !bus.stops || bus.stops.length === 0) return 0;
+    let closestIdx = 0;
+    let minDistance = Infinity;
+    bus.stops.forEach((stop, idx) => {
+      if (!stop.location) return;
+      const dx = stop.location.lat - bus.currentLocation.lat;
+      const dy = stop.location.lng - bus.currentLocation.lng;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closestIdx = idx;
+      }
+    });
+    return closestIdx;
+  };
+
+  // Leaflet Bus Icon
+  const busIcon = new L.DivIcon({
+    className: 'bus-marker',
+    html: `<div style="background-color: #0d6efd; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5);"></div>`,
+    iconSize: [20, 20],
+    iconAnchor: [10, 10]
+  });
+
   // Initial Data Fetch & Socket
   useEffect(() => {
+    // Get user location for map
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        (err) => console.log('Location error', err)
+      );
+    }
+
     const fetchPrivateBuses = async () => {
       try {
         const res = await axios.get('http://localhost:5000/api/routes/fleet-status');
-        if (res.data.success) {
-          const pvtBuses = res.data.data.filter(b => b.operator === 'Private');
-          setBuses(pvtBuses);
-          if (pvtBuses.length > 0) setSelectedBus(pvtBuses[0]);
+        const pvt = res.data.data.filter(b => b.operator === 'Private');
+        setBuses(pvt);
+
+        // Check for shared bus in URL
+        const params = new URLSearchParams(window.location.search);
+        const sharedBusNo = params.get('bus');
+        if (sharedBusNo) {
+          const sharedBus = pvt.find(b => b.busNumber === sharedBusNo);
+          if (sharedBus) {
+            setSelectedBus(sharedBus);
+            setBoarding(sharedBus.stops?.[0]?.stopName || '');
+            setDestination(sharedBus.stops?.[sharedBus.stops.length-1]?.stopName || '');
+            setActiveMode('travelling');
+          }
         }
       } catch (err) {
-        console.error("Failed to load fleet status", err);
+        console.error("Failed to fetch private buses", err);
       }
     };
     
@@ -82,24 +166,163 @@ const LiveTrackerPrivate = () => {
     setBroadcastLoading(true);
     setBroadcastMsg({ type: '', text: '' });
 
+    const sendRequest = async (lat, lng) => {
+      try {
+        const payload = {
+          userId: 'demo-user-123',
+          busNumber,
+          busType,
+          operator: 'Private',
+          crowdStatus,
+          from: broadcastFrom,
+          to: broadcastTo,
+          locationUpdate: broadcastFrom && broadcastTo ? `Live GPS Stream (${broadcastFrom} to ${broadcastTo})` : "Private fleet GPS Stream requested",
+          lat: lat || 19.0760,
+          lng: lng || 72.8777
+        };
+        
+        const res = await axios.post('http://localhost:5000/api/passenger-request/add', payload);
+        if (res.data.success) {
+          setBroadcastMsg({ type: 'success', text: 'Live Journey Started!' });
+          setActiveJourney(true);
+
+          if (navigator.geolocation) {
+            const id = navigator.geolocation.watchPosition(
+              async (pos) => {
+                setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+                await axios.post('http://localhost:5000/api/routes/update-location', {
+                  busNumber,
+                  lat: pos.coords.latitude,
+                  lng: pos.coords.longitude
+                });
+              },
+              (err) => console.log('Geolocation error:', err),
+              { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
+            );
+            setWatchId(id);
+          }
+        }
+      } catch (err) {
+        setBroadcastMsg({ type: 'danger', text: 'Failed to start journey.' });
+      } finally {
+        setBroadcastLoading(false);
+      }
+    };
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => sendRequest(pos.coords.latitude, pos.coords.longitude),
+        (err) => sendRequest(null, null)
+      );
+    } else {
+      sendRequest(null, null);
+    }
+  };
+
+  const handleEndJourney = async () => {
+    if (watchId) navigator.geolocation.clearWatch(watchId);
+    setActiveJourney(false);
+    setBroadcastMsg({ type: 'success', text: 'Journey Ended. Data removed.' });
+    
+    if (busNumber) {
+      try {
+        // Delete the request and route completely from the database
+        await axios.delete(`http://localhost:5000/api/routes/${busNumber}`);
+      } catch (err) {}
+    }
+
+    setBusNumber('');
+    setBroadcastFrom('');
+    setBroadcastTo('');
+  };
+
+  const handleShare = async (isTrackingMode = false) => {
+    let busNumToShare = busNumber;
+    let lat = userLocation?.lat || 19.0760;
+    let lng = userLocation?.lng || 72.8777;
+    let from = broadcastFrom;
+    let to = broadcastTo;
+
+    if (isTrackingMode && selectedBus) {
+      busNumToShare = selectedBus.busNumber;
+      lat = selectedBus.currentLocation?.lat || lat;
+      lng = selectedBus.currentLocation?.lng || lng;
+      from = selectedBus.stops?.[0]?.stopName || 'Origin';
+      to = selectedBus.stops?.[selectedBus.stops.length-1]?.stopName || 'Destination';
+    }
+
+    const shareUrl = `${window.location.origin}/tracker-private?bus=${busNumToShare}`;
+    const gmapsLink = `https://maps.google.com/?q=${lat},${lng}`;
+    
+    const shareText = `🚌 Track Bus ${busNumToShare} Live!\n\nRoute: ${from} ➔ ${to}\n📍 Live GPS: ${gmapsLink}\n\nTrack full journey in real-time here: ${shareUrl}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Live Tracking: Bus ${busNumToShare}`,
+          text: shareText
+        });
+      } catch (err) {
+        navigator.clipboard.writeText(shareText);
+        setShowShareToast(true);
+      }
+    } else {
+      navigator.clipboard.writeText(shareText);
+      setShowShareToast(true);
+    }
+  };
+
+  const handleAddRoute = async () => {
+    if (!newRoute.busNumber || !newRoute.routeName) return;
+    setAddRouteLoading(true);
     try {
       const payload = {
-        busNumber,
-        busType,
+        ...newRoute,
         operator: 'Private',
-        crowdStatus,
-        locationUpdate: "Private fleet GPS Stream requested"
+        type: 'Sleeper AC',
+        routeId: `PRV-${Math.floor(Math.random() * 1000)}`,
+        stops: []
       };
+      await axios.post('http://localhost:5000/api/routes', payload);
+      setShowAddRoute(false);
+      setNewRoute({ busNumber: '', routeName: '', capacity: 40 });
       
-      const res = await axios.post('http://localhost:5000/api/passenger-request/add', payload);
+      // Refresh list
+      const res = await axios.get('http://localhost:5000/api/routes/fleet-status');
       if (res.data.success) {
-        setBroadcastMsg({ type: 'success', text: 'Broadcast request sent to Admin!' });
-        setBusNumber('');
+        const pvtBuses = res.data.data.filter(b => b.operator === 'Private');
+        setBuses(pvtBuses);
       }
     } catch (err) {
-      setBroadcastMsg({ type: 'danger', text: 'Failed to send request.' });
+      console.error("Add route failed", err);
     } finally {
-      setBroadcastLoading(false);
+      setAddRouteLoading(false);
+    }
+  };
+
+  const handleBoardBus = async () => {
+    setBoardLoading(true);
+    try {
+      await axios.post('http://localhost:5000/api/wallet/redeem', {
+        userId: 'demo-user-123',
+        points: 50,
+        title: 'Board Bus',
+        description: `Boarding ${selectedBus?.busNumber}`
+      });
+      alert('Boarded bus successfully! 50 points deducted.');
+      
+      // Switch to broadcasting mode automatically
+      if (selectedBus) {
+        setBusNumber(selectedBus.busNumber);
+        setBroadcastFrom(selectedBus.boardingStation || selectedBus.stops?.[0]?.stopName || '');
+        setBroadcastTo(selectedBus.destinationStation || selectedBus.stops?.[selectedBus.stops.length-1]?.stopName || '');
+        setBusType(selectedBus.type || 'Sleeper AC');
+        setActiveMode('onboard');
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to board bus');
+    } finally {
+      setBoardLoading(false);
     }
   };
 
@@ -113,7 +336,6 @@ const LiveTrackerPrivate = () => {
           <span className="text-danger fw-bold ms-2 font-poppins">Live Private Bus Tracker</span>
         </div>
         
-        {/* Toggle between Govt and Private */}
         <div className="d-flex bg-light rounded-pill p-1">
           <Button as={Link} to="/tracker-govt" variant="light" className="rounded-pill px-4 py-1 text-085 font-poppins border-0 text-secondary link-no-decor">
             Government Buses
@@ -126,7 +348,7 @@ const LiveTrackerPrivate = () => {
         <div className="d-flex align-items-center font-inter text-085">
           <span className="text-secondary me-3 font-georgia">Private Fleet: <strong className="text-dark font-poppins">{buses.length}</strong></span>
           <span className="text-secondary me-4 border-start ps-3 font-georgia">Live Tracking: <strong className="text-danger font-poppins">{buses.filter(b => b.status === 'Active').length}</strong></span>
-          <Button variant="outline-danger" className="rounded-pill px-3 py-1 font-poppins text-080">+ Add Route</Button>
+          <Button variant="outline-danger" onClick={() => setShowAddRoute(true)} className="rounded-pill px-3 py-1 font-poppins text-080">+ Add Route</Button>
         </div>
       </div>
 
@@ -159,32 +381,16 @@ const LiveTrackerPrivate = () => {
             {activeMode === 'travelling' ? (
               <>
                 <h6 className="font-poppins text-secondary mb-3 ls-05 text-075 d-flex align-items-center gap-2">
-                  <img src={explore} alt="Search" className="feature-image" style={{ filter: 'brightness(0) invert(0.7)' }} /> FIND PRIVATE BUSES
+                  <img src={explore} alt="Search" className="feature-image" style={{ filter: 'brightness(0) invert(0.7)' }} /> TRACK PRIVATE BUSES
                 </h6>
-                <div className="mb-2">
-                  <Form.Control 
-                    type="text" 
-                    placeholder="Boarding City / Stop..." 
-                    value={boarding}
-                    onChange={(e) => setBoarding(e.target.value)}
-                    className="search-input-dark font-inter text-085 rounded-3 mb-2" 
-                  />
-                  <Form.Control 
-                    type="text" 
-                    placeholder="Destination City..." 
-                    value={destination}
-                    onChange={(e) => setDestination(e.target.value)}
-                    className="search-input-dark font-inter text-085 rounded-3 mb-3" 
-                  />
-                  <Button 
-                    variant="danger" 
-                    className="w-100 font-poppins fw-bold text-085 rounded-3 py-2 border-0"
-                    onClick={handleSearch}
-                    disabled={searchLoading}
-                  >
-                    {searchLoading ? <Spinner size="sm" /> : 'Search Fleet \u2192'}
-                  </Button>
-                </div>
+                <Button 
+                  variant="primary" 
+                  className="w-100 font-poppins fw-bold text-085 rounded-3 py-2 border-0 mb-3"
+                  onClick={() => setShowSearchModal(true)}
+                >
+                  <img src={explore} alt="Search" className="me-2" style={{ width: '16px', filter: 'brightness(0) invert(1)' }}/>
+                  Search Buses &rarr;
+                </Button>
               </>
             ) : (
               <>
@@ -204,6 +410,20 @@ const LiveTrackerPrivate = () => {
                     placeholder="Private Bus Reg. No." 
                     value={busNumber}
                     onChange={(e) => setBusNumber(e.target.value)}
+                    className="search-input-dark font-inter text-085 rounded-3 mb-2" 
+                  />
+                  <Form.Control 
+                    type="text" 
+                    placeholder="From (Boarding)..." 
+                    value={broadcastFrom}
+                    onChange={(e) => setBroadcastFrom(e.target.value)}
+                    className="search-input-dark font-inter text-085 rounded-3 mb-2" 
+                  />
+                  <Form.Control 
+                    type="text" 
+                    placeholder="To (Destination)..." 
+                    value={broadcastTo}
+                    onChange={(e) => setBroadcastTo(e.target.value)}
                     className="search-input-dark font-inter text-085 rounded-3 mb-2" 
                   />
                   <Form.Select 
@@ -230,80 +450,133 @@ const LiveTrackerPrivate = () => {
                     ))}
                   </Row>
 
-                  <Button 
-                    variant="danger" 
-                    onClick={handleBroadcast}
-                    disabled={broadcastLoading}
-                    className="w-100 font-poppins fw-bold text-085 rounded-3 py-2 border-0 d-flex align-items-center justify-content-center gap-2"
-                  >
-                    {broadcastLoading ? <Spinner size="sm" /> : <><img src={points} alt="Points" style={{ width: '14px' }} /> Start Broadcasting (+20 pts)</>}
-                  </Button>
+                  {!activeJourney ? (
+                    <Button 
+                      variant="primary" 
+                      onClick={handleBroadcast}
+                      disabled={broadcastLoading}
+                      className="w-100 font-poppins fw-bold text-085 rounded-3 py-2 border-0 d-flex align-items-center justify-content-center gap-2 mt-2"
+                    >
+                      {broadcastLoading ? <Spinner size="sm" /> : <><img src={points} alt="Points" style={{ width: '14px' }} /> Start Broadcasting (+20 pts)</>}
+                    </Button>
+                  ) : (
+                    <div className="d-flex gap-2 mt-2">
+                      <Button 
+                        variant="secondary" 
+                        onClick={() => handleShare(false)}
+                        className="w-50 font-poppins fw-bold text-085 rounded-3 py-2 border-0 d-flex align-items-center justify-content-center gap-2"
+                      >
+                        Share Live Status
+                      </Button>
+                      <Button 
+                        variant="warning" 
+                        onClick={handleEndJourney}
+                        className="w-50 font-poppins fw-bold text-dark text-085 rounded-3 py-2 border-0 d-flex align-items-center justify-content-center gap-2"
+                      >
+                        <img src={target} alt="Stop" style={{ width: '14px' }} /> End Journey
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </>
             )}
           </div>
 
-          {/* Results List */}
+          {/* Results List or Timeline */}
           {activeMode === 'travelling' && (
-            <div className="flex-grow-1 overflow-auto p-3 custom-scrollbar">
+            <div className="flex-grow-1 overflow-auto p-3 custom-scrollbar border-top border-secondary border-opacity-25">
               <h6 className="font-poppins text-secondary mb-3 ls-05 text-070 d-flex align-items-center gap-2">
-                <img src={explore} alt="Routes" style={{ width: '12px', height: '12px', filter: 'brightness(0) invert(0.7)' }} />
-                NEARBY PRIVATE ROUTES · {buses.length} FOUND
+                <img src={track} alt="Tracker" style={{ width: '12px', height: '12px', filter: 'brightness(0) invert(0.7)' }} />
+                LIVE JOURNEY TRACKER
               </h6>
               
-              {buses.length === 0 ? (
-                <div className="text-secondary font-inter text-085 text-center mt-4">No private buses found for this route.</div>
+              {!selectedBus ? (
+                <div className="text-secondary font-inter text-085 text-center mt-4">
+                  Please search and select a bus to view its live journey.
+                </div>
               ) : (
-                buses.map((bus) => (
-                  <div 
-                    key={bus._id || bus.busNumber} 
-                    className={`p-3 mb-3 rounded-3 cursor-pointer border ${selectedBus?.busNumber === bus.busNumber ? 'bg-danger bg-opacity-10 border-danger' : 'bg-secondary bg-opacity-10 border-secondary border-opacity-25'}`}
-                    onClick={() => setSelectedBus(bus)}
-                  >
-                    <div className="d-flex justify-content-between align-items-start mb-1">
-                      <div className="font-poppins fw-bold text-090 text-white">{bus.busNumber}</div>
-                      <Badge bg={bus.status === 'Active' ? 'success' : 'secondary'} className={`bg-opacity-25 ${bus.status === 'Active' ? 'text-success' : 'text-white'} border border-${bus.status === 'Active' ? 'success' : 'secondary'} font-poppins text-065`}>
-                        {bus.status === 'Active' ? '● LIVE' : 'OFFLINE'}
-                      </Badge>
-                    </div>
-                    <div className="font-inter text-light text-opacity-75 mb-1 text-080">{bus.routeName}</div>
+                <div className="position-relative ms-3 mt-4 border-start border-2 border-secondary border-opacity-50 ps-4 pb-4">
+                  {selectedBus.stops?.map((stop, idx) => {
+                    const passedCount = getPassedStopsCount(selectedBus);
+                    const isPassed = idx < passedCount;
+                    const isCurrent = idx === passedCount;
                     
-                    <div className="d-flex justify-content-between align-items-center font-inter text-075 mt-2">
-                      <Badge bg={bus.status === 'Active' ? 'danger' : 'secondary'} className="bg-opacity-25 text-white border border-secondary border-opacity-25 px-2 py-1 font-poppins">
-                        ETA {bus.etaMinutes}
-                      </Badge>
-                      <div className="d-flex align-items-center gap-1">
-                        <span className={bus.crowdStatus === 'Moderate' ? 'text-warning' : bus.crowdStatus === 'Full' ? 'text-danger' : 'text-success'}>●</span>
-                        <span className="text-secondary font-georgia">{bus.crowdStatus}</span>
+                    return (
+                    <div key={idx} className="position-relative mb-4">
+                      {/* Timeline Dot */}
+                      <div className={`position-absolute bg-${isPassed ? 'success' : (isCurrent ? 'danger' : 'secondary')} rounded-circle border border-2 border-dark`} 
+                           style={{ width: '12px', height: '12px', left: '-23px', top: '4px' }}></div>
+                      
+                      <div className={`font-poppins fw-bold ${isPassed ? 'text-secondary text-decoration-line-through' : 'text-white'} text-085`}>{stop.stopName}</div>
+                      <div className="font-inter text-secondary text-075 d-flex align-items-center gap-2 mt-1">
+                        <img src={clock} alt="time" style={{ width: '10px', filter: 'brightness(0) invert(0.6)' }}/> 
+                        {stop.scheduledArrivalTime} 
+                        {isCurrent && <Badge bg="danger" className="bg-opacity-25 text-danger border border-danger ms-2 font-poppins fw-normal">Next Stop</Badge>}
+                        {isPassed && <Badge bg="success" className="bg-opacity-25 text-success border border-success ms-2 font-poppins fw-normal">Passed</Badge>}
                       </div>
                     </div>
-                  </div>
-                ))
+                  )})}
+                  
+                  {/* Bus Live Marker in Timeline */}
+                  {selectedBus.currentLocation && selectedBus.stops?.length > 0 && (
+                    <div className="position-absolute bg-danger rounded p-1 shadow-sm d-flex align-items-center justify-content-center" 
+                         style={{ 
+                           width: '28px', height: '28px', left: '-15px', 
+                           top: `calc(${Math.min(100, Math.max(0, (getPassedStopsCount(selectedBus) / Math.max(1, selectedBus.stops.length - 1)) * 100))}% - 14px)`,
+                           transition: 'top 1s ease-in-out'
+                         }}>
+                      <img src={track} alt="bus" style={{ width: '14px', filter: 'brightness(0) invert(1)' }}/>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           )}
         </div>
 
-        {/* Center Map Section */}
-        <div className="flex-grow-1 position-relative bg-light" style={{ backgroundColor: '#f0f2f5' }}>
-          <svg className="w-100 h-100 position-absolute top-0 start-0 z-0">
-            <path d="M 50,700 Q 300,300 450,400 T 900,100" fill="none" stroke="#2563eb" strokeWidth="4" strokeDasharray="8,8" />
-            <path d="M 100,200 L 800,600" fill="none" stroke="#9ca3af" strokeWidth="4" strokeDasharray="8,8" />
-            <circle cx="200" cy="215" r="8" fill="white" stroke="#9ca3af" strokeWidth="3" />
-            <circle cx="450" cy="650" r="8" fill="white" stroke="#9ca3af" strokeWidth="3" />
-            <circle cx="450" cy="400" r="10" fill="#2563eb" />
-            <circle cx="550" cy="450" r="8" fill="white" stroke="#2563eb" strokeWidth="4" />
-          </svg>
-
-          {/* Dynamic Map Marker Based on selectedBus */}
-          {selectedBus && (
-            <div className="position-absolute text-white d-flex align-items-center justify-content-center rounded" style={{ top: '370px', left: '410px' }}>
-              <div className="bg-dark rounded p-2 shadow position-relative">
-                <div className="font-poppins text-primary text-065 fw-bold">LIVE · {selectedBus.busNumber}</div>
-                <div className="font-inter text-white text-065">ETA {selectedBus.etaMinutes}</div>
-              </div>
-            </div>
-          )}
+        {/* Center Map Section (Leaflet) */}
+        <div className="flex-grow-1 position-relative map-bg">
+          <MapContainer center={userLocation ? [userLocation.lat, userLocation.lng] : [19.7515, 75.7139]} zoom={7} style={{ height: '100%', width: '100%', zIndex: 0 }}>
+            <MapFlyTo center={selectedBus?.currentLocation ? [selectedBus.currentLocation.lat, selectedBus.currentLocation.lng] : (userLocation ? [userLocation.lat, userLocation.lng] : null)} />
+            <TileLayer
+              url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+              attribution="&copy; <a href='https://carto.com/'>carto.com</a>"
+            />
+            {userLocation && (
+              <Marker 
+                position={[userLocation.lat, userLocation.lng]} 
+                icon={new L.DivIcon({
+                  className: 'user-marker',
+                  html: `<div style="background-color: #3b82f6; width: 16px; height: 16px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5);"></div>`,
+                  iconSize: [16, 16],
+                  iconAnchor: [8, 8]
+                })}
+              >
+                <Popup>Your Current Location</Popup>
+              </Marker>
+            )}
+            {selectedBus && selectedBus.stops?.length >= 2 && (
+              <>
+                <RoutingMachine 
+                  waypoints={selectedBus.stops.map(s => s.location)} 
+                  color="#0d6efd" 
+                />
+                {selectedBus.stops.map((stop, idx) => (
+                  <Marker key={idx} position={[stop.location?.lat || 20, stop.location?.lng || 76]}>
+                    <Popup>{stop.stopName}</Popup>
+                  </Marker>
+                ))}
+                {selectedBus.currentLocation && (
+                  <Marker 
+                    position={[selectedBus.currentLocation.lat, selectedBus.currentLocation.lng]} 
+                    icon={busIcon}
+                  >
+                    <Popup>Live: {selectedBus.busNumber} (ETA: {selectedBus.etaMinutes})</Popup>
+                  </Marker>
+                )}
+              </>
+            )}
+          </MapContainer>
 
           <div className="position-absolute bottom-0 start-0 end-0 m-4 p-4 bg-white rounded-4 shadow-lg d-flex justify-content-between align-items-center" style={{ borderTop: '4px solid #2563eb' }}>
             {selectedBus ? (
@@ -315,12 +588,17 @@ const LiveTrackerPrivate = () => {
                 </div>
                 <div className="d-flex align-items-center gap-4">
                   <div className="text-end">
-                    <div className="font-georgia text-secondary ls-1 text-070">ARRIVES AT YOUR STOP</div>
-                    <div className="font-poppins fw-bolder text-primary fs-1 m-0">{selectedBus.etaMinutes.replace(' min', '')} <span className="fs-5">min</span></div>
+                    <div className="font-georgia text-secondary ls-1 text-070">ARRIVES AT YOUR STOP <Badge bg="info" className="ms-1">Powered by Gemma AI ✨</Badge></div>
+                    <div className="font-poppins fw-bolder text-primary fs-1 m-0">{selectedBus.etaMinutes?.replace(' min', '')} <span className="fs-5">min</span></div>
                   </div>
-                  <Button className="btn-custom-red px-4 py-3 font-poppins fs-5 shadow-sm rounded-3 d-flex align-items-center gap-2">
-                    <img src={bell} alt="Set Alert" style={{ width: '20px', height: '20px', filter: 'brightness(0) invert(1)' }} /> Set Alert
-                  </Button>
+                  <div className="d-flex flex-column gap-2">
+                    <Button onClick={handleBoardBus} disabled={boardLoading} className="btn-custom-red px-4 py-2 font-poppins shadow-sm rounded-3 d-flex align-items-center justify-content-center gap-2 w-100">
+                      {boardLoading ? <Spinner size="sm" /> : <><img src={points} alt="Points" style={{ width: '16px', filter: 'brightness(0) invert(1)' }} /> Board Bus (-50 pts)</>}
+                    </Button>
+                    <Button onClick={() => handleShare(true)} variant="outline-dark" className="px-4 py-2 font-poppins shadow-sm rounded-3 d-flex align-items-center justify-content-center gap-2 w-100">
+                      Share Live Bus
+                    </Button>
+                  </div>
                 </div>
               </>
             ) : (
@@ -330,50 +608,111 @@ const LiveTrackerPrivate = () => {
             )}
           </div>
         </div>
+      </div>
 
-        {/* Right Sidebar */}
-        <div className="sidebar-right bg-white border-start d-flex flex-column overflow-auto custom-scrollbar" style={{ width: '320px', minWidth: '320px' }}>
-          {selectedBus ? (
-            <>
-              <div className="p-4 border-bottom">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h5 className="font-poppins fw-bolder m-0">{selectedBus.busNumber}</h5>
-                  <Badge bg="success" className="bg-opacity-25 text-success border border-success font-poppins rounded-pill px-2">
-                    ● {selectedBus.status.toUpperCase()}
+      {/* Add Route Modal */}
+      <Modal show={showAddRoute} onHide={() => setShowAddRoute(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title className="font-poppins fw-bold text-dark text-090">Add Live Route (Private)</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Form.Group className="mb-3">
+              <Form.Label className="font-poppins text-080 text-secondary fw-bold">Bus Reg No</Form.Label>
+              <Form.Control type="text" placeholder="e.g. MH-12-XX-1234" value={newRoute.busNumber} onChange={e => setNewRoute({...newRoute, busNumber: e.target.value})} />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label className="font-poppins text-080 text-secondary fw-bold">Route Name</Form.Label>
+              <Form.Control type="text" placeholder="e.g. Pune -> Mumbai" value={newRoute.routeName} onChange={e => setNewRoute({...newRoute, routeName: e.target.value})} />
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="light" onClick={() => setShowAddRoute(false)}>Cancel</Button>
+          <Button variant="primary" onClick={handleAddRoute} disabled={addRouteLoading} className="fw-bold">
+            {addRouteLoading ? <Spinner size="sm" /> : 'Create Route'}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Search Buses Modal */}
+      <Modal show={showSearchModal} onHide={() => setShowSearchModal(false)} size="lg" centered>
+        <Modal.Header closeButton className="border-bottom-0 pb-0">
+          <Modal.Title className="font-poppins fw-bold text-dark w-100">
+            Search Private Buses
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="pt-2">
+          <datalist id="mh-cities">
+            {maharashtraCities.map((city, i) => <option key={i} value={city} />)}
+          </datalist>
+          <Row className="g-2 mb-4">
+            <Col md={5}>
+              <Form.Control 
+                type="text" 
+                placeholder="From..." 
+                value={boarding}
+                onChange={(e) => setBoarding(e.target.value)}
+                list="mh-cities"
+                className="font-inter text-090 rounded-3 py-2" 
+              />
+            </Col>
+            <Col md={5}>
+              <Form.Control 
+                type="text" 
+                placeholder="To..." 
+                value={destination}
+                onChange={(e) => setDestination(e.target.value)}
+                list="mh-cities"
+                className="font-inter text-090 rounded-3 py-2" 
+              />
+            </Col>
+            <Col md={2}>
+              <Button variant="primary" className="w-100 py-2 font-poppins fw-bold" onClick={handleSearch} disabled={searchLoading}>
+                {searchLoading ? <Spinner size="sm" /> : 'Search'}
+              </Button>
+            </Col>
+          </Row>
+
+          <h6 className="font-poppins text-secondary mb-3 text-080 border-bottom pb-2">AVAILABLE BUSES ({buses.length})</h6>
+          
+          <div className="d-flex flex-column gap-2" style={{ maxHeight: '400px', overflowY: 'auto' }}>
+            {buses.length === 0 && !searchLoading && (
+              <div className="text-secondary font-inter text-center py-4">No buses found for this route.</div>
+            )}
+            {buses.map((bus) => (
+              <div 
+                key={bus._id || bus.busNumber} 
+                className={`p-3 rounded-3 cursor-pointer border ${selectedBus?.busNumber === bus.busNumber ? 'bg-primary bg-opacity-10 border-primary' : 'bg-light border-secondary border-opacity-25'}`}
+                onClick={() => {
+                  setSelectedBus(bus);
+                  setShowSearchModal(false);
+                }}
+              >
+                <div className="d-flex justify-content-between align-items-center mb-1">
+                  <div className="font-poppins fw-bold text-dark text-095">{bus.busNumber}</div>
+                  <Badge bg={bus.status === 'Active' ? 'success' : 'secondary'} className={`bg-opacity-25 ${bus.status === 'Active' ? 'text-success' : 'text-secondary'} border border-${bus.status === 'Active' ? 'success' : 'secondary'} font-poppins text-075 px-2`}>
+                    {bus.status === 'Active' ? '● LIVE' : 'OFFLINE'}
                   </Badge>
                 </div>
-                <div className="d-flex justify-content-between font-inter text-085 mb-2">
-                  <span className="text-secondary font-georgia">Operator</span>
-                  <span className="fw-bold text-dark font-poppins">{selectedBus.operator}</span>
-                </div>
-                <div className="d-flex justify-content-between font-inter text-085 mb-2">
-                  <span className="text-secondary font-georgia">Type</span>
-                  <span className="fw-bold text-dark font-poppins">{selectedBus.type}</span>
-                </div>
-                <div className="d-flex justify-content-between font-inter text-085 mb-2">
-                  <span className="text-secondary font-georgia">Capacity</span>
-                  <span className="fw-bold text-dark font-poppins">{selectedBus.capacity} berths</span>
-                </div>
-                <div className="d-flex justify-content-between font-inter text-085 mb-2">
-                  <span className="text-secondary font-georgia">GPS Tier</span>
-                  <span className="fw-bold text-primary font-poppins">{selectedBus.gpsTier}</span>
-                </div>
-                <div className="d-flex justify-content-between align-items-center font-inter text-085">
-                  <span className="text-secondary font-georgia">Crowd</span>
-                  <Badge bg={selectedBus.crowdStatus === 'Full' ? 'danger' : selectedBus.crowdStatus === 'Moderate' ? 'warning' : 'success'} className="bg-opacity-25 text-dark border border-secondary border-opacity-25 fw-normal px-2 py-1 font-poppins">
-                    {selectedBus.crowdStatus}
-                  </Badge>
+                <div className="font-inter text-secondary mb-2 text-085">{bus.routeName}</div>
+                <div className="d-flex gap-3 font-inter text-080">
+                  <span className="bg-white border rounded px-2 py-1 text-dark">ETA: <strong className="text-primary">{bus.etaMinutes}</strong></span>
+                  <span className="bg-white border rounded px-2 py-1 text-dark">Crowd: <strong className={bus.crowdStatus === 'Moderate' ? 'text-warning' : bus.crowdStatus === 'Full' ? 'text-danger' : 'text-success'}>{bus.crowdStatus}</strong></span>
+                  <span className="bg-white border rounded px-2 py-1 text-dark">Type: <strong>{bus.type}</strong></span>
                 </div>
               </div>
-            </>
-          ) : (
-            <div className="p-4 text-center text-secondary font-inter mt-5">
-              Select a private bus to view details.
-            </div>
-          )}
-        </div>
+            ))}
+          </div>
+        </Modal.Body>
+      </Modal>
 
-      </div>
+      <ToastContainer position="bottom-end" className="p-3" style={{ zIndex: 1060 }}>
+        <Toast show={showShareToast} onClose={() => setShowShareToast(false)} delay={3000} autohide bg="success">
+          <Toast.Body className="text-white font-poppins fw-bold">Live Status Link Copied to Clipboard!</Toast.Body>
+        </Toast>
+      </ToastContainer>
+
     </div>
   );
 };

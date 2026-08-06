@@ -21,6 +21,8 @@ app.set('socketio', io);
 // Middleware
 app.use(cors());
 app.use(express.json());
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Socket.IO real-time connection listeners
 io.on('connection', (socket) => {

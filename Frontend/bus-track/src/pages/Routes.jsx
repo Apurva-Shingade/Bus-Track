@@ -14,6 +14,7 @@ import logo from '../assets/Images/Bus-track-logo.svg';
 const Routes = () => {
   const [boarding, setBoarding] = useState('');
   const [destination, setDestination] = useState('');
+  const [operator, setOperator] = useState('All');
   const [showResults, setShowResults] = useState(false);
   const [buses, setBuses] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -24,7 +25,7 @@ const Routes = () => {
       setLoading(true);
       setShowResults(true);
 
-      axios.get(`http://localhost:5000/api/routes?boarding=${boarding}&destination=${destination}`)
+      axios.get(`http://localhost:5000/api/routes?boarding=${boarding}&destination=${destination}&operator=${operator}`)
         .then((res) => {
           if (res.data.success) {
             setBuses(res.data.data);
@@ -56,7 +57,7 @@ const Routes = () => {
             <Card className="border-0 shadow-sm rounded-4 mb-5 p-4 bg-white">
               <Form onSubmit={handleSearch}>
                 <Row className="g-3 align-items-end">
-                  <Col md={5}>
+                  <Col md={4}>
                     <Form.Group>
                       <Form.Label className="fw-bold text-secondary text-085">BOARDING STATION</Form.Label>
                       <Form.Control 
@@ -70,7 +71,7 @@ const Routes = () => {
                     </Form.Group>
                   </Col>
                   
-                  <Col md={5}>
+                  <Col md={3}>
                     <Form.Group>
                       <Form.Label className="fw-bold text-secondary text-085">DESTINATION STATION</Form.Label>
                       <Form.Control 
@@ -81,6 +82,21 @@ const Routes = () => {
                         onChange={(e) => setDestination(e.target.value)}
                         required
                       />
+                    </Form.Group>
+                  </Col>
+                  
+                  <Col md={3}>
+                    <Form.Group>
+                      <Form.Label className="fw-bold text-secondary text-085">BUS TYPE</Form.Label>
+                      <Form.Select 
+                        className="py-3 bg-light border-0 form-control-custom"
+                        value={operator}
+                        onChange={(e) => setOperator(e.target.value)}
+                      >
+                        <option value="All">All Buses</option>
+                        <option value="Govt">Govt Buses</option>
+                        <option value="Private">Private Buses</option>
+                      </Form.Select>
                     </Form.Group>
                   </Col>
                   

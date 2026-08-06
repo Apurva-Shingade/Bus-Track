@@ -9,7 +9,8 @@ const commuterAccountSchema = new mongoose.Schema({
   dob: { type: String, default: '' },
   homeAddress: { type: String, default: '' },
   city: { type: String, default: '' },
-  pincode: { type: String, default: '' }
+  pincode: { type: String, default: '' },
+  profileImage: { type: String, default: '' }
 }, { timestamps: true });
 
 module.exports = mongoose.model('CommuterAccount', commuterAccountSchema);

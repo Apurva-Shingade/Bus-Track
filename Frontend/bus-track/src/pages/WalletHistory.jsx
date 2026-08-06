@@ -10,7 +10,7 @@ const WalletHistory = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const currentUserId = localStorage.getItem('userId') || 'test-user-123';
+  const currentUserId = localStorage.getItem('userId') || 'demo-user-123';
 
   useEffect(() => {
     const fetchTransactions = async () => {

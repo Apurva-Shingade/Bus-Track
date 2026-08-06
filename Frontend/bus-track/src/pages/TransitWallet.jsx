@@ -27,7 +27,7 @@ const TransitWallet = () => {
   const [paymentAmount, setPaymentAmount] = useState(100);
 
   // Mock User ID (In production, grab this from Auth context or localStorage)
-  const currentUserId = localStorage.getItem('userId') || 'test-user-123';
+  const currentUserId = localStorage.getItem('userId') || 'demo-user-123';
 
   // Fetch Initial Wallet Data
   useEffect(() => {
