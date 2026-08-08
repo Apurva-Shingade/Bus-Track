@@ -1,5 +1,6 @@
 const PassengerRequest = require('../Model/PassengerRequest');
 const BusRoute = require('../Model/BusRoute');
+const axios = require('axios');
 
 // @desc Submit passenger booking or GPS broadcast request
 // @route POST /api/passenger-request/add
@@ -7,15 +8,78 @@ const addPassengerRequest = async (req, res) => {
   try {
     const newRequest = await PassengerRequest.create(req.body);
 
+    // [DEMO FEATURE] Auto-create the BusRoute instantly so the passenger sees their bus on the map
+    let bLat, bLng, dLat, dLng;
+    let createdRoute = null;
+    const baseLat = 19.9975;
+    const baseLng = 73.7898;
+    
+    if (newRequest.from && newRequest.to) {
+      try {
+        const getCoords = async (city) => {
+          const apiRes = await axios.get(`https://photon.komoot.io/api/?q=${encodeURIComponent(city)}&limit=1`, {
+            timeout: 3000
+          });
+          if (apiRes.data && apiRes.data.features && apiRes.data.features.length > 0) {
+            return { 
+              lat: parseFloat(apiRes.data.features[0].geometry.coordinates[1]), 
+              lng: parseFloat(apiRes.data.features[0].geometry.coordinates[0]) 
+            };
+          }
+          return null;
+        };
+
+        const bCoords = await getCoords(newRequest.from);
+        const dCoords = await getCoords(newRequest.to);
+
+        bLat = bCoords ? bCoords.lat : baseLat + (Math.random() * 0.05 - 0.025);
+        bLng = bCoords ? bCoords.lng : baseLng + (Math.random() * 0.05 - 0.025);
+        dLat = dCoords ? dCoords.lat : baseLat + (Math.random() * 0.05 - 0.025);
+        dLng = dCoords ? dCoords.lng : baseLng + (Math.random() * 0.05 - 0.025);
+      } catch (err) {
+        bLat = baseLat + (Math.random() * 0.05 - 0.025);
+        bLng = baseLng + (Math.random() * 0.05 - 0.025);
+        dLat = baseLat + (Math.random() * 0.05 - 0.025);
+        dLng = baseLng + (Math.random() * 0.05 - 0.025);
+      }
+
+      createdRoute = await BusRoute.findOneAndUpdate(
+        { busNumber: newRequest.busNumber },
+        {
+          routeId: `RT-DEMO-${Math.floor(Math.random() * 1000)}`,
+          routeName: `${newRequest.from} -> ${newRequest.to}`,
+          operator: newRequest.operator || 'Govt',
+          type: newRequest.busType || 'Ordinary',
+          capacity: 52,
+          gpsTier: 'Crowdsourced (User)',
+          status: 'Active',
+          crowdStatus: newRequest.crowdStatus || 'Moderate',
+          currentLocation: { lat: newRequest.lat || bLat, lng: newRequest.lng || bLng },
+          stops: [
+            { stopName: newRequest.from, location: { lat: bLat, lng: bLng }, scheduledArrivalTime: '10:00 AM', order: 1 },
+            { stopName: newRequest.to, location: { lat: dLat, lng: dLng }, scheduledArrivalTime: '11:00 AM', order: 2 }
+          ]
+        },
+        { upsert: true, new: true }
+      );
+    }
     const io = req.app.get('socketio');
+    const responsePayload = { ...newRequest.toObject() };
+    if (createdRoute) {
+      responsePayload.route = createdRoute;
+    }
+
     if (io) {
-      io.emit('new_pending_approval', newRequest);
+      io.emit('new_pending_approval', responsePayload);
+      if (createdRoute) {
+        io.emit('bus_location_updated', createdRoute);
+      }
     }
 
     res.status(201).json({
       success: true,
-      message: 'Request submitted successfully! Pending operator approval.',
-      data: newRequest
+      message: 'Request submitted successfully!',
+      data: responsePayload
     });
   } catch (error) {
     console.error("Add Request Error:", error);

@@ -2,12 +2,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Container, Row, Col, Form, Button, Card, Alert, Spinner } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useUser } from '../context/UserContext';
 
 import edit from "../assets/Images/edit.svg";
 
 const EditProfile = () => {
   const navigate = useNavigate();
   const userId = localStorage.getItem('userId');
+  const { refreshUser } = useUser();
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -35,6 +37,7 @@ const EditProfile = () => {
       }
 
       try {
+        
         const res = await axios.get(`http://localhost:5000/api/user/profile/${userId}`);
         if (res.data.success) {
           const user = res.data.data;
@@ -100,6 +103,7 @@ const EditProfile = () => {
       });
       if (res.data.success) {
         setStatus({ type: 'success', message: res.data.message });
+        await refreshUser();
         setTimeout(() => navigate('/account'), 1500);
       }
     } catch (error) {

@@ -3,10 +3,33 @@ import { Link } from 'react-router-dom';
 import { Badge, Button, Form, Row, Col, Spinner, Alert, Modal, Toast, ToastContainer } from 'react-bootstrap';
 import axios from 'axios';
 import { io } from 'socket.io-client';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Tooltip, useMap, Polyline } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import RoutingMachine from '../components/RoutingMachine';
+
+const SmartRouteLine = ({ waypoints, color }) => {
+  const [routeCoords, setRouteCoords] = useState([]);
+  
+  useEffect(() => {
+    if (!waypoints || waypoints.length < 2) return;
+    const fetchRoute = async () => {
+      try {
+        const coordsStr = waypoints.map(w => `${w.lng},${w.lat}`).join(';');
+        const res = await axios.get(`https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`);
+        if (res.data.routes && res.data.routes[0]) {
+           const latLngs = res.data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+           setRouteCoords(latLngs);
+        }
+      } catch (err) {
+         setRouteCoords(waypoints.map(w => [w.lat, w.lng]));
+      }
+    };
+    fetchRoute();
+  }, [waypoints]);
+
+  if (routeCoords.length === 0) return null;
+  return <Polyline positions={routeCoords} color={color} weight={5} opacity={0.8} />;
+};
 
 import bell from '../assets/Images/bell.svg';
 import target from '../assets/Images/target.svg';
@@ -28,7 +51,19 @@ const MapFlyTo = ({ center }) => {
 };
 
 const LiveTrackerPrivate = () => {
-  const [activeMode, setActiveMode] = useState('travelling');
+  const getInitialState = (key, defaultValue) => {
+    const saved = localStorage.getItem(key);
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        return saved;
+      }
+    }
+    return defaultValue;
+  };
+
+  const [activeMode, setActiveMode] = useState(() => getInitialState('pvt_activeMode', 'travelling'));
   
   // Search State
   const [boarding, setBoarding] = useState('');
@@ -38,17 +73,36 @@ const LiveTrackerPrivate = () => {
   const [selectedBus, setSelectedBus] = useState(null);
 
   // Broadcast State
-  const [busNumber, setBusNumber] = useState('');
-  const [busType, setBusType] = useState('Neeta Travels');
-  const [crowdStatus, setCrowdStatus] = useState('Moderate');
-  const [broadcastFrom, setBroadcastFrom] = useState('');
-  const [broadcastTo, setBroadcastTo] = useState('');
+  const [busNumber, setBusNumber] = useState(() => getInitialState('pvt_busNumber', ''));
+  const [busType, setBusType] = useState(() => getInitialState('pvt_busType', 'Neeta Travels'));
+  const [crowdStatus, setCrowdStatus] = useState(() => getInitialState('pvt_crowdStatus', 'Moderate'));
+  const [broadcastFrom, setBroadcastFrom] = useState(() => getInitialState('pvt_broadcastFrom', ''));
+  const [broadcastTo, setBroadcastTo] = useState(() => getInitialState('pvt_broadcastTo', ''));
   const [broadcastLoading, setBroadcastLoading] = useState(false);
   const [broadcastMsg, setBroadcastMsg] = useState({ type: '', text: '' });
+  const [locationSuggestions, setLocationSuggestions] = useState([]);
 
   // Add Route & Board Bus State
   const [showAddRoute, setShowAddRoute] = useState(false);
   const [newRoute, setNewRoute] = useState({ busNumber: '', routeName: '', capacity: 40 });
+
+  // Map Bounds Auto-Updater
+  const MapUpdater = ({ bus }) => {
+    const map = useMap();
+    useEffect(() => {
+      if (bus && bus.stops && bus.stops.length > 0) {
+        const bounds = L.latLngBounds(bus.stops.map(s => [s.location.lat, s.location.lng]));
+        if (bus.currentLocation) {
+          bounds.extend([bus.currentLocation.lat, bus.currentLocation.lng]);
+        }
+        if (bounds.isValid()) {
+          map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14, animate: true, duration: 1.5 });
+        }
+      }
+    }, [bus, map]);
+    return null;
+  };
+  
   const [addRouteLoading, setAddRouteLoading] = useState(false);
   const [boardLoading, setBoardLoading] = useState(false);
 
@@ -65,7 +119,7 @@ const LiveTrackerPrivate = () => {
   ];
 
   // Journey Lifecycle
-  const [activeJourney, setActiveJourney] = useState(false);
+  const [activeJourney, setActiveJourney] = useState(() => getInitialState('pvt_activeJourney', false));
   const [watchId, setWatchId] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
   const [showShareToast, setShowShareToast] = useState(false);
@@ -94,6 +148,27 @@ const LiveTrackerPrivate = () => {
     iconSize: [20, 20],
     iconAnchor: [10, 10]
   });
+
+  const fetchSuggestions = async (val) => {
+    if (!val || val.length < 2) {
+      setLocationSuggestions([]);
+      return;
+    }
+    try {
+      const res = await axios.get(`https://photon.komoot.io/api/?q=${val}&limit=6`);
+      if (res.data && res.data.features) {
+        const names = Array.from(new Set(res.data.features.map(f => f.properties.name)));
+        setLocationSuggestions(names);
+      }
+    } catch (err) {
+      console.log('Autocomplete failed');
+    }
+  };
+
+  const handleLocationChange = (setter, val) => {
+    setter(val);
+    fetchSuggestions(val);
+  };
 
   // Initial Data Fetch & Socket
   useEffect(() => {
@@ -132,15 +207,51 @@ const LiveTrackerPrivate = () => {
 
     socket.on('bus_location_updated', (updatedBus) => {
       if (updatedBus.operator === 'Private') {
-        setBuses(prevBuses => 
-          prevBuses.map(b => b.busNumber === updatedBus.busNumber ? updatedBus : b)
-        );
+        setBuses(prevBuses => {
+          const exists = prevBuses.find(b => b.busNumber === updatedBus.busNumber);
+          if (exists) {
+            return prevBuses.map(b => b.busNumber === updatedBus.busNumber ? updatedBus : b);
+          }
+          return [...prevBuses, updatedBus];
+        });
         setSelectedBus(prev => (prev && prev.busNumber === updatedBus.busNumber) ? updatedBus : prev);
       }
     });
 
     return () => socket.off('bus_location_updated');
   }, []);
+
+  // Sync state to localStorage
+  useEffect(() => {
+    localStorage.setItem('pvt_activeMode', JSON.stringify(activeMode));
+    localStorage.setItem('pvt_busNumber', JSON.stringify(busNumber));
+    localStorage.setItem('pvt_busType', JSON.stringify(busType));
+    localStorage.setItem('pvt_crowdStatus', JSON.stringify(crowdStatus));
+    localStorage.setItem('pvt_broadcastFrom', JSON.stringify(broadcastFrom));
+    localStorage.setItem('pvt_broadcastTo', JSON.stringify(broadcastTo));
+    localStorage.setItem('pvt_activeJourney', JSON.stringify(activeJourney));
+  }, [activeMode, busNumber, busType, crowdStatus, broadcastFrom, broadcastTo, activeJourney]);
+
+  // Resume journey on reload
+  useEffect(() => {
+    if (activeJourney && !watchId && busNumber) {
+      if (navigator.geolocation) {
+        const id = navigator.geolocation.watchPosition(
+          async (pos) => {
+            setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+            await axios.post('http://localhost:5000/api/routes/update-location', {
+              busNumber,
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude
+            }).catch(() => {});
+          },
+          (err) => console.log('Geolocation error:', err),
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
+        );
+        setWatchId(id);
+      }
+    }
+  }, [activeJourney, busNumber, watchId]);
 
   // Handle Route Search
   const handleSearch = async () => {
@@ -186,6 +297,16 @@ const LiveTrackerPrivate = () => {
           setBroadcastMsg({ type: 'success', text: 'Live Journey Started!' });
           setActiveJourney(true);
 
+          if (res.data.data.route) {
+            const newRoute = res.data.data.route;
+            setBuses(prev => {
+              const exists = prev.find(b => b.busNumber === newRoute.busNumber);
+              if (exists) return prev.map(b => b.busNumber === newRoute.busNumber ? newRoute : b);
+              return [...prev, newRoute];
+            });
+            setSelectedBus(newRoute);
+          }
+
           if (navigator.geolocation) {
             const id = navigator.geolocation.watchPosition(
               async (pos) => {
@@ -220,13 +341,23 @@ const LiveTrackerPrivate = () => {
   };
 
   const handleEndJourney = async () => {
-    if (watchId) navigator.geolocation.clearWatch(watchId);
+    if (watchId) {
+      navigator.geolocation.clearWatch(watchId);
+      setWatchId(null);
+    }
     setActiveJourney(false);
+
+    if (busNumber) {
+      await axios.post('http://localhost:5000/api/routes/update-location', {
+        busNumber,
+        status: 'Offline'
+      }).catch(() => {});
+    }
+
     setBroadcastMsg({ type: 'success', text: 'Journey Ended. Data removed.' });
     
     if (busNumber) {
       try {
-        // Delete the request and route completely from the database
         await axios.delete(`http://localhost:5000/api/routes/${busNumber}`);
       } catch (err) {}
     }
@@ -234,6 +365,7 @@ const LiveTrackerPrivate = () => {
     setBusNumber('');
     setBroadcastFrom('');
     setBroadcastTo('');
+    setSelectedBus(null);
   };
 
   const handleShare = async (isTrackingMode = false) => {
@@ -509,10 +641,8 @@ const LiveTrackerPrivate = () => {
                       
                       <div className={`font-poppins fw-bold ${isPassed ? 'text-secondary text-decoration-line-through' : 'text-white'} text-085`}>{stop.stopName}</div>
                       <div className="font-inter text-secondary text-075 d-flex align-items-center gap-2 mt-1">
-                        <img src={clock} alt="time" style={{ width: '10px', filter: 'brightness(0) invert(0.6)' }}/> 
-                        {stop.scheduledArrivalTime} 
-                        {isCurrent && <Badge bg="danger" className="bg-opacity-25 text-danger border border-danger ms-2 font-poppins fw-normal">Next Stop</Badge>}
-                        {isPassed && <Badge bg="success" className="bg-opacity-25 text-success border border-success ms-2 font-poppins fw-normal">Passed</Badge>}
+                        {isCurrent && <Badge bg="danger" className="bg-opacity-25 text-danger border border-danger font-poppins fw-normal">Next Stop</Badge>}
+                        {isPassed && <Badge bg="success" className="bg-opacity-25 text-success border border-success font-poppins fw-normal">Passed</Badge>}
                       </div>
                     </div>
                   )})}
@@ -538,6 +668,13 @@ const LiveTrackerPrivate = () => {
         <div className="flex-grow-1 position-relative map-bg">
           <MapContainer center={userLocation ? [userLocation.lat, userLocation.lng] : [19.7515, 75.7139]} zoom={7} style={{ height: '100%', width: '100%', zIndex: 0 }}>
             <MapFlyTo center={selectedBus?.currentLocation ? [selectedBus.currentLocation.lat, selectedBus.currentLocation.lng] : (userLocation ? [userLocation.lat, userLocation.lng] : null)} />
+            <MapUpdater bus={selectedBus} />
+            {selectedBus && selectedBus.stops && selectedBus.stops.length > 1 && (
+              <SmartRouteLine 
+                waypoints={selectedBus.stops.map(s => s.location)} 
+                color="#0d6efd" 
+              />
+            )}
             <TileLayer
               url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
               attribution="&copy; <a href='https://carto.com/'>carto.com</a>"
@@ -555,15 +692,14 @@ const LiveTrackerPrivate = () => {
                 <Popup>Your Current Location</Popup>
               </Marker>
             )}
+            {/* We replaced RoutingMachine with SmartRouteLine above */}
             {selectedBus && selectedBus.stops?.length >= 2 && (
               <>
-                <RoutingMachine 
-                  waypoints={selectedBus.stops.map(s => s.location)} 
-                  color="#0d6efd" 
-                />
                 {selectedBus.stops.map((stop, idx) => (
                   <Marker key={idx} position={[stop.location?.lat || 20, stop.location?.lng || 76]}>
-                    <Popup>{stop.stopName}</Popup>
+                    <Tooltip permanent direction="top" offset={[0, -10]} opacity={0.9} className="font-poppins fw-bold text-center border-0 shadow-sm rounded-3">
+                      {stop.stopName}
+                    </Tooltip>
                   </Marker>
                 ))}
                 {selectedBus.currentLocation && (
@@ -588,8 +724,30 @@ const LiveTrackerPrivate = () => {
                 </div>
                 <div className="d-flex align-items-center gap-4">
                   <div className="text-end">
-                    <div className="font-georgia text-secondary ls-1 text-070">ARRIVES AT YOUR STOP <Badge bg="info" className="ms-1">Powered by Gemma AI ✨</Badge></div>
-                    <div className="font-poppins fw-bolder text-primary fs-1 m-0">{selectedBus.etaMinutes?.replace(' min', '')} <span className="fs-5">min</span></div>
+                    <div className="font-georgia text-secondary ls-1 text-070 mb-1">ARRIVES AT YOUR STOP <Badge bg="info" className="ms-1">Live Sensors</Badge></div>
+                    {(() => {
+                      const parts = (selectedBus.etaMinutes || '').split('|');
+                      const eta = parts[0] || '--';
+                      const dist = parts[1];
+                      const traffic = parts[2];
+                      return (
+                        <div className="d-flex flex-column align-items-end">
+                          <div className="font-poppins fw-bolder text-primary fs-1 m-0 lh-1">
+                            {eta.replace(' min', '')} <span className="fs-5">min</span>
+                          </div>
+                          {(dist || traffic) && (
+                            <div className="font-inter text-secondary text-085 fw-bold mt-2">
+                              {dist && <span><i className="bi bi-geo-alt-fill text-primary me-1"></i>{dist}</span>}
+                              {traffic && (
+                                <span className={`ms-3 ${traffic === 'Heavy' ? 'text-danger' : traffic === 'Moderate' ? 'text-warning' : 'text-success'}`}>
+                                  <i className="bi bi-stoplights-fill me-1"></i>{traffic} Traffic
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                   <div className="d-flex flex-column gap-2">
                     <Button onClick={handleBoardBus} disabled={boardLoading} className="btn-custom-red px-4 py-2 font-poppins shadow-sm rounded-3 d-flex align-items-center justify-content-center gap-2 w-100">
@@ -643,8 +801,11 @@ const LiveTrackerPrivate = () => {
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="pt-2">
-          <datalist id="mh-cities">
-            {maharashtraCities.map((city, i) => <option key={i} value={city} />)}
+          <datalist id="mh-cities-pvt">
+            {locationSuggestions.length > 0 
+              ? locationSuggestions.map((city, i) => <option key={i} value={city} />)
+              : maharashtraCities.map((city, i) => <option key={i} value={city} />)
+            }
           </datalist>
           <Row className="g-2 mb-4">
             <Col md={5}>
@@ -652,8 +813,8 @@ const LiveTrackerPrivate = () => {
                 type="text" 
                 placeholder="From..." 
                 value={boarding}
-                onChange={(e) => setBoarding(e.target.value)}
-                list="mh-cities"
+                onChange={(e) => handleLocationChange(setBoarding, e.target.value)}
+                list="mh-cities-pvt"
                 className="font-inter text-090 rounded-3 py-2" 
               />
             </Col>
@@ -662,8 +823,8 @@ const LiveTrackerPrivate = () => {
                 type="text" 
                 placeholder="To..." 
                 value={destination}
-                onChange={(e) => setDestination(e.target.value)}
-                list="mh-cities"
+                onChange={(e) => handleLocationChange(setDestination, e.target.value)}
+                list="mh-cities-pvt"
                 className="font-inter text-090 rounded-3 py-2" 
               />
             </Col>

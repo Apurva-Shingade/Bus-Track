@@ -64,54 +64,61 @@ const getRoutes = async (req, res) => {
 
     // [DEMO FEATURE] If no buses match the search, dynamically create one so the user can test the UI!
     if (matchingBuses.length === 0 && boarding && destination) {
-      let bLat = 19.9975, bLng = 73.7898; // Fallback (Nashik)
-      let dLat = 18.5204, dLng = 73.8567; // Fallback (Pune)
-      
       try {
-        const prompt = `Provide the approximate GPS coordinates (latitude and longitude) for the bus stands in these two cities in Maharashtra, India. If there are spelling mistakes, automatically correct them to the nearest valid city name (e.g. "punee" -> "Pune", "trymabk" -> "Trimbakeshwar"). 
-1) ${boarding} 
-2) ${destination}. 
-Return ONLY a strictly valid JSON object exactly like this, nothing else:
-{"boarding": {"lat": 19.99, "lng": 73.78}, "destination": {"lat": 18.52, "lng": 73.85}}`;
-
-        const aiRes = await axios.post('http://127.0.0.1:11434/api/generate', {
-          model: 'gemma4:e2b',
-          prompt: prompt,
-          stream: false
-        }, { timeout: 10000 });
-
-        if (aiRes.data && aiRes.data.response) {
-          // Extract JSON from potential markdown blocks
-          const jsonStr = aiRes.data.response.match(/\{[\s\S]*\}/)?.[0] || aiRes.data.response;
-          const parsed = JSON.parse(jsonStr);
-          if (parsed.boarding && parsed.boarding.lat) {
-            bLat = parseFloat(parsed.boarding.lat);
-            bLng = parseFloat(parsed.boarding.lng);
+        const getCoords = async (city) => {
+          const res = await axios.get(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}`, {
+            headers: { 'User-Agent': 'BusTrackApp/1.0' },
+            timeout: 5000
+          });
+          if (res.data && res.data.length > 0) {
+            return { lat: parseFloat(res.data[0].lat), lng: parseFloat(res.data[0].lon) };
           }
-          if (parsed.destination && parsed.destination.lat) {
-            dLat = parseFloat(parsed.destination.lat);
-            dLng = parseFloat(parsed.destination.lng);
-          }
+          return null;
+        };
+
+        const bCoords = await getCoords(boarding);
+        // Wait 1 second to avoid Nominatim rate limits (1 req/sec)
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const dCoords = await getCoords(destination);
+
+        let bLat, bLng, dLat, dLng;
+        const baseLat = 19.9975; // Nashik Center Lat
+        const baseLng = 73.7898; // Nashik Center Lng
+
+        if (!bCoords || !dCoords) {
+          // Fallback to local Nashik coordinates with slight randomization 
+          // so it creates a realistic local route (5-10km) rather than an inter-city highway route.
+          bLat = bCoords ? bCoords.lat : baseLat + (Math.random() * 0.05 - 0.025);
+          bLng = bCoords ? bCoords.lng : baseLng + (Math.random() * 0.05 - 0.025);
+          dLat = dCoords ? dCoords.lat : baseLat + (Math.random() * 0.05 - 0.025);
+          dLng = dCoords ? dCoords.lng : baseLng + (Math.random() * 0.05 - 0.025);
+          console.log(`Using generic local Nashik coordinates for demo route: ${boarding} -> ${destination}`);
+        } else {
+          bLat = bCoords.lat;
+          bLng = bCoords.lng;
+          dLat = dCoords.lat;
+          dLng = dCoords.lng;
         }
-      } catch (err) {
-        console.log("Gemma AI location generation failed or timed out. Using default fallback coordinates.", err.message);
-      }
 
-      const mockBus = await BusRoute.create({
-        busNumber: `MH-15-DEMO-${Math.floor(Math.random() * 1000)}`,
-        routeId: `RT-DEMO-${Math.floor(Math.random() * 1000)}`,
-        routeName: `${boarding} -> ${destination}`,
-        operator: operator !== 'All' ? (operator || 'Govt') : 'Govt',
-        type: 'Ordinary',
-        capacity: 52,
-        gpsTier: 'Crowdsourced (User)',
-        stops: [
-          { stopName: boarding, location: { lat: bLat, lng: bLng }, scheduledArrivalTime: '10:00 AM', order: 1 },
-          { stopName: destination, location: { lat: dLat, lng: dLng }, scheduledArrivalTime: '11:00 AM', order: 2 }
-        ],
-        status: 'Active'
-      });
-      matchingBuses = [mockBus];
+        const mockBus = await BusRoute.create({
+          busNumber: `MH-15-DEMO-${Math.floor(Math.random() * 1000)}`,
+          routeId: `RT-DEMO-${Math.floor(Math.random() * 1000)}`,
+          routeName: `${boarding} -> ${destination}`,
+          operator: operator !== 'All' ? (operator || 'Govt') : 'Govt',
+          type: 'Ordinary',
+          capacity: 52,
+          gpsTier: 'Crowdsourced (User)',
+          stops: [
+            { stopName: boarding, location: { lat: bLat, lng: bLng }, scheduledArrivalTime: '10:00 AM', order: 1 },
+            { stopName: destination, location: { lat: dLat, lng: dLng }, scheduledArrivalTime: '11:00 AM', order: 2 }
+          ],
+          status: 'Active'
+        });
+        matchingBuses = [mockBus];
+      } catch (err) {
+        console.error("Geocoding or route creation failed:", err.message);
+        return res.status(500).json({ success: false, message: 'Failed to create mock route.' });
+      }
     }
 
     // Format the response for the frontend
@@ -199,39 +206,46 @@ const getFleetStatus = async (req, res) => {
 // @route   POST /api/routes/update-location
 const updateLiveLocation = async (req, res) => {
   try {
-    const { busNumber, lat, lng, targetStopLat, targetStopLng, status } = req.body;
+    const { busNumber, lat, lng, status } = req.body;
+    let { targetStopLat, targetStopLng } = req.body;
 
-    let etaMinutes = '6 min';
+    // Fetch the bus to find the destination if coords are missing
+    let bus = null;
+    if (!targetStopLat || !targetStopLng) {
+      bus = await BusRoute.findOne({ busNumber });
+      if (bus && bus.stops && bus.stops.length > 0) {
+        const destination = bus.stops[bus.stops.length - 1];
+        if (destination && destination.location) {
+          targetStopLat = destination.location.lat;
+          targetStopLng = destination.location.lng;
+        }
+      }
+    }
 
-    // 1. Gemma AI Prediction (Try first)
-    if (targetStopLat && targetStopLng) {
+    let etaMinutes = bus ? bus.etaMinutes : '6 min';
+
+    if (targetStopLat && targetStopLng && lat && lng) {
       try {
-        const aiPrompt = `A bus is at ${lat},${lng} and needs to go to ${targetStopLat},${targetStopLng}. Based on typical Indian road conditions, give me ONLY the estimated time in minutes as a number (e.g. 15).`;
-        const aiRes = await axios.post('http://127.0.0.1:11434/api/generate', {
-          model: 'gemma4:e2b',
-          prompt: aiPrompt,
-          stream: false
-        }, { timeout: 2000 });
-        
-        if (aiRes.data && aiRes.data.response) {
-          const matched = aiRes.data.response.match(/\d+/);
-          if (matched) {
-            etaMinutes = `${matched[0]} min`;
-          }
+        const osrmRes = await axios.get(
+          `https://router.project-osrm.org/route/v1/driving/${lng},${lat};${targetStopLng},${targetStopLat}?overview=false`
+        );
+        if (osrmRes.data.routes && osrmRes.data.routes[0]) {
+          const seconds = osrmRes.data.routes[0].duration;
+          const distance = osrmRes.data.routes[0].distance;
+          const distanceKm = (distance / 1000).toFixed(1);
+          
+          // Mock traffic factor for demo based on probability
+          let trafficFactor = 1.0;
+          let trafficText = "Clear";
+          const rand = Math.random();
+          if (rand > 0.7) { trafficFactor = 1.4; trafficText = "Heavy"; }
+          else if (rand > 0.4) { trafficFactor = 1.2; trafficText = "Moderate"; }
+          
+          const totalMinutes = Math.ceil((seconds * trafficFactor) / 60);
+          etaMinutes = `${totalMinutes} min|${distanceKm} km|${trafficText}`;
         }
-      } catch (aiErr) {
-        // 2. Fallback to OSRM API if Gemma is offline
-        try {
-          const osrmRes = await axios.get(
-            `https://router.project-osrm.org/route/v1/driving/${lng},${lat};${targetStopLng},${targetStopLat}?overview=false`
-          );
-          if (osrmRes.data.routes && osrmRes.data.routes[0]) {
-            const seconds = osrmRes.data.routes[0].duration;
-            etaMinutes = `${Math.ceil(seconds / 60)} min`;
-          }
-        } catch (err) {
-          console.log('OSRM Routing API failed, using fallback ETA.');
-        }
+      } catch (err) {
+        console.log('OSRM Routing API failed, using fallback ETA.');
       }
     }
 

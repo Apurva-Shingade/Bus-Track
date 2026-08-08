@@ -2,10 +2,12 @@ import React from 'react';
 import { Container, Navbar, Nav, Button } from 'react-bootstrap';
 import { Link, useLocation } from 'react-router-dom'; 
 import logo from '../assets/Images/Bus-track-logo.svg'; 
+import { useUser } from '../context/UserContext';
 
 const Navbars = () => {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
+  const { userProfile } = useUser();
   
   const userId = localStorage.getItem("userId");
   const adminId = localStorage.getItem("adminId");
@@ -24,7 +26,7 @@ const Navbars = () => {
     profileName = "Staff";
   } else if (userId) {
     profileLink = "/account";
-    profileName = "User"; // You can replace with actual name if stored in localStorage
+    profileName = userProfile ? userProfile.name : "User"; 
   }
 
   return (
@@ -97,9 +99,9 @@ const Navbars = () => {
                 Login
               </Button>
             </>
-          ) : adminId ? (
+          ) : adminId || staffId ? (
             <a 
-              href="http://localhost:5174"
+              href={adminId ? "http://localhost:5174" : "/staff-dashboard"}
               className="d-flex align-items-center gap-2 px-3 py-1 font-poppins text-085 fw-bold border border-secondary text-light text-decoration-none rounded-pill nav-profile-link" 
             >
               <span className="bg-danger rounded-circle d-inline-flex align-items-center justify-content-center text-white nav-profile-avatar">
@@ -112,10 +114,14 @@ const Navbars = () => {
               to={profileLink}
               className="d-flex align-items-center gap-2 px-3 py-1 font-poppins text-085 fw-bold border border-secondary text-light text-decoration-none rounded-pill nav-profile-link" 
             >
-              <span className="bg-danger rounded-circle d-inline-flex align-items-center justify-content-center text-white nav-profile-avatar">
-                {profileName.charAt(0)}
-              </span>
-              {profileName} 
+              {userProfile?.profileImage ? (
+                <img src={userProfile.profileImage} alt="Profile" className="rounded-circle nav-profile-avatar object-fit-cover" style={{ width: '24px', height: '24px' }} />
+              ) : (
+                <span className="bg-danger rounded-circle d-inline-flex align-items-center justify-content-center text-white nav-profile-avatar">
+                  {userProfile?.initial || profileName.charAt(0)}
+                </span>
+              )}
+              {profileName.split(' ')[0]} 
             </Link>
           )}
         </div>

@@ -8,10 +8,12 @@ import wallet from "../assets/Images/wallet.svg";
 import commuter from "../assets/Images/commuter.svg";
 import clock from "../assets/Images/clock.svg";
 import logo from '../assets/Images/Bus-track-logo.svg';
+import { useUser } from '../context/UserContext';
 
 const AccountDashboard = () => {
   const navigate = useNavigate();
   const userId = localStorage.getItem('userId');
+  const { userProfile } = useUser();
 
   const [userData, setUserData] = useState({
     name: '',
@@ -79,17 +81,26 @@ const AccountDashboard = () => {
                 </div>
               ) : (
                 <>
-                  <div 
-                    className="avatar-circle-lg mx-auto mb-3 font-poppins fw-bolder bg-danger text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
-                    style={{ width: '70px', height: '70px', fontSize: '1.8rem' }}
-                  >
-                    {userData.initial || 'U'}
-                  </div>
+                  {userProfile?.profileImage ? (
+                    <img 
+                      src={userProfile.profileImage} 
+                      alt="Profile" 
+                      className="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center shadow-sm object-fit-cover"
+                      style={{ width: '70px', height: '70px' }} 
+                    />
+                  ) : (
+                    <div 
+                      className="avatar-circle-lg mx-auto mb-3 font-poppins fw-bolder bg-danger text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                      style={{ width: '70px', height: '70px', fontSize: '1.8rem' }}
+                    >
+                      {userProfile?.initial || userData.initial || 'U'}
+                    </div>
+                  )}
                   <h4 className="font-poppins fw-bolder text-dark mb-1">
-                    {userData.name || 'Commuter'}
+                    {userProfile?.name || userData.name || 'Commuter'}
                   </h4>
                   <p className="font-inter text-secondary text-090 mb-3">
-                    {userData.mobileNumber ? `+91 ${userData.mobileNumber}` : ''}
+                    {userProfile?.mobileNumber || userData.mobileNumber ? `+91 ${userProfile?.mobileNumber || userData.mobileNumber}` : ''}
                   </p>
                   <div>
                     <Badge bg="danger" className="font-poppins text-080 px-4 py-2 rounded-pill">
