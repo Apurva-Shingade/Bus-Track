@@ -113,11 +113,14 @@ const LiveTrackerGovt = () => {
 
   // Maharashtra Cities for Autocomplete
   const maharashtraCities = [
-    "Mumbai", "Pune", "Nagpur", "Nashik", "Chhatrapati Sambhajinagar", 
-    "Solapur", "Amravati", "Kolhapur", "Nanded", "Sangli", 
-    "Jalgaon", "Akola", "Latur", "Dhule", "Ahmednagar", 
-    "Chandrapur", "Parbhani", "Jalna", "Bhusawal", "Navi Mumbai", 
-    "Thane", "Kalyan", "Vasai", "Virar", "Mira-Bhayandar", "Bhiwandi"
+    'Mumbai (Mumbai)', 'Pune (Pune)', 'Nagpur (Nagpur)', 'Nashik (Nashik)', 'Chhatrapati Sambhajinagar (Aurangabad)', 
+    'Solapur (Solapur)', 'Amravati (Amravati)', 'Nanded (Nanded)', 'Kolhapur (Kolhapur)', 'Akola (Akola)', 'Jalgaon (Jalgaon)', 
+    'Latur (Latur)', 'Dhule (Dhule)', 'Ahmednagar (Ahmednagar)', 'Chandrapur (Chandrapur)', 'Parbhani (Parbhani)', 'Jalna (Jalna)',
+    'Bhusawal (Jalgaon)', 'Navi Mumbai (Thane)', 'Panvel (Raigad)', 'Thane (Thane)', 'Kalyan (Thane)', 'Bhiwandi (Thane)',
+    'Ulhasnagar (Thane)', 'Vasai (Palghar)', 'Virar (Palghar)', 'Mira-Bhayandar (Thane)', 'Malegaon (Nashik)', 'Buldhana (Buldhana)',
+    'Khamgaon (Buldhana)', 'Shegaon (Buldhana)', 'Washim (Washim)', 'Wardha (Wardha)', 'Yavatmal (Yavatmal)', 'Hingoli (Hingoli)',
+    'Osmanabad (Dharashiv)', 'Beed (Beed)', 'Nandurbar (Nandurbar)', 'Palghar (Palghar)', 'Raigad (Raigad)', 'Ratnagiri (Ratnagiri)',
+    'Sindhudurg (Sindhudurg)', 'Satara (Satara)', 'Sangli (Sangli)', 'Gondia (Gondia)', 'Bhandara (Bhandara)', 'Gadchiroli (Gadchiroli)'
   ];
 
   // Journey Lifecycle
@@ -157,7 +160,7 @@ const LiveTrackerGovt = () => {
       return;
     }
     try {
-      const res = await axios.get(`https://photon.komoot.io/api/?q=${val}&limit=6`);
+      const res = await axios.get(`https://photon.komoot.io/api/?q=${val}&bbox=72.6,15.6,80.9,22.0&limit=6`);
       if (res.data && res.data.features) {
         // filter out duplicates and map to names
         const names = Array.from(new Set(res.data.features.map(f => f.properties.name)));
@@ -202,8 +205,11 @@ const LiveTrackerGovt = () => {
               setDestination(sharedBus.stops?.[sharedBus.stops.length-1]?.stopName || '');
               setActiveMode('travelling');
             }
-          } else if (govtBuses.length > 0) {
-            setSelectedBus(govtBuses[0]);
+          } else {
+            const activeBuses = govtBuses.filter(b => b.status === 'Active');
+            if (activeBuses.length > 0) {
+              setSelectedBus(activeBuses[0]);
+            }
           }
         }
       } catch (err) {
@@ -365,14 +371,10 @@ const LiveTrackerGovt = () => {
       }).catch(() => {});
     }
 
-    setBroadcastMsg({ type: 'success', text: 'Journey Ended. Data removed.' });
+    setBroadcastMsg({ type: 'success', text: 'Journey Ended. Bus marked as Offline.' });
     
-    if (busNumber) {
-      try {
-        // Delete the request and route completely from the database
-        await axios.delete(`http://localhost:5000/api/routes/${busNumber}`);
-      } catch (err) {}
-    }
+    // Completely nuke tracking state
+    localStorage.removeItem('activeJourney');
 
     // Clear form completely to avoid needing a refresh
     setBusNumber('');
@@ -554,6 +556,7 @@ const LiveTrackerGovt = () => {
                     placeholder="Bus Number (e.g. MH-12...)" 
                     value={busNumber}
                     onChange={(e) => setBusNumber(e.target.value)}
+                    disabled={activeJourney}
                     className="search-input-dark font-inter text-085 rounded-3 mb-2" 
                   />
                   <Form.Control 
@@ -561,6 +564,7 @@ const LiveTrackerGovt = () => {
                     placeholder="From (Boarding)..." 
                     value={broadcastFrom}
                     onChange={(e) => setBroadcastFrom(e.target.value)}
+                    disabled={activeJourney}
                     className="search-input-dark font-inter text-085 rounded-3 mb-2" 
                   />
                   <Form.Control 
@@ -568,11 +572,13 @@ const LiveTrackerGovt = () => {
                     placeholder="To (Destination)..." 
                     value={broadcastTo}
                     onChange={(e) => setBroadcastTo(e.target.value)}
+                    disabled={activeJourney}
                     className="search-input-dark font-inter text-085 rounded-3 mb-2" 
                   />
                   <Form.Select 
                     value={busType}
                     onChange={(e) => setBusType(e.target.value)}
+                    disabled={activeJourney}
                     className="search-input-dark font-inter text-085 rounded-3 mb-3 cursor-pointer"
                   >
                     <option value="MSRTC Ordinary">MSRTC Ordinary</option>
@@ -687,7 +693,10 @@ const LiveTrackerGovt = () => {
             <MapUpdater bus={selectedBus} />
             {selectedBus && selectedBus.stops && selectedBus.stops.length > 1 && (
               <SmartRouteLine 
-                waypoints={selectedBus.stops.map(s => s.location)} 
+                waypoints={[
+                  selectedBus.currentLocation || selectedBus.stops[0].location,
+                  selectedBus.stops[selectedBus.stops.length - 1].location
+                ]} 
                 color="#dc3545" 
               />
             )}
@@ -786,7 +795,7 @@ const LiveTrackerGovt = () => {
               <div className="p-4 border-bottom">
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <h5 className="font-poppins fw-bolder m-0">{selectedBus.busNumber}</h5>
-                  <Badge bg="success" className="bg-opacity-25 text-success border border-success font-poppins rounded-pill px-2">
+                  <Badge bg={selectedBus.status === 'Offline' ? "secondary" : "success"} className={`bg-opacity-25 ${selectedBus.status === 'Offline' ? "text-secondary border-secondary" : "text-success border-success"} border font-poppins rounded-pill px-2`}>
                     ● {selectedBus.status.toUpperCase()}
                   </Badge>
                 </div>

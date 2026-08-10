@@ -13,12 +13,73 @@ const addPassengerRequest = async (req, res) => {
     let createdRoute = null;
     const baseLat = 19.9975;
     const baseLng = 73.7898;
+    const fallbackCities = {
+      "mumbai": { "lat": 19.054999, "lng": 72.8692035 },
+      "pune": { "lat": 18.5213738, "lng": 73.8545071 },
+      "nagpur": { "lat": 21.1498134, "lng": 79.0820556 },
+      "nashik": { "lat": 20.0112475, "lng": 73.7902364 },
+      "chhatrapati sambhajinagar": { "lat": 19.877263, "lng": 75.3390241 },
+      "solapur": { "lat": 17.8499067, "lng": 75.2763203 },
+      "amravati": { "lat": 21.1545412, "lng": 77.6442962 },
+      "nanded": { "lat": 19.0942729, "lng": 77.4832628 },
+      "kolhapur": { "lat": 16.7028412, "lng": 74.2405329 },
+      "akola": { "lat": 20.7618122, "lng": 77.1921157 },
+      "jalgaon": { "lat": 20.8428827, "lng": 75.5261246 },
+      "latur": { "lat": 18.3553347, "lng": 76.7548997 },
+      "dhule": { "lat": 21.1305215, "lng": 74.4900614 },
+      "ahmednagar": { "lat": 19.092952, "lng": 74.7493451 },
+      "parbhani": { "lat": 19.2901981, "lng": 76.6026443 },
+      "jalna": { "lat": 19.918833, "lng": 75.8708599 },
+      "bhusawal": { "lat": 20.9946183, "lng": 75.8396297 },
+      "navi mumbai": { "lat": 19.0308262, "lng": 73.0198537 },
+      "panvel": { "lat": 18.9895249, "lng": 73.1221935 },
+      "thane": { "lat": 19.3653598, "lng": 73.3685437 },
+      "kalyan": { "lat": 19.2396742, "lng": 73.1366482 },
+      "bhiwandi": { "lat": 19.3025562, "lng": 73.0588072 },
+      "ulhasnagar": { "lat": 19.2236329, "lng": 73.1671515 },
+      "vasai": { "lat": 19.3428238, "lng": 72.805441 },
+      "virar": { "lat": 19.4497996, "lng": 72.8120613 },
+      "mira-bhayandar": { "lat": 19.2970316, "lng": 72.858686 },
+      "malegaon": { "lat": 20.5576062, "lng": 74.5246514 },
+      "buldhana": { "lat": 20.562845, "lng": 76.4086986 },
+      "khamgaon": { "lat": 20.6502239, "lng": 76.5591868 },
+      "shegaon": { "lat": 20.8007513, "lng": 76.6905257 },
+      "washim": { "lat": 20.2874178, "lng": 77.2369655 },
+      "wardha": { "lat": 20.8256231, "lng": 78.6131455 },
+      "yavatmal": { "lat": 20.0638677, "lng": 78.3565663 },
+      "hingoli": { "lat": 19.5431163, "lng": 77.1739432 },
+      "osmanabad": { "lat": 18.2822454, "lng": 76.0588166 },
+      "beed": { "lat": 18.9918442, "lng": 75.909784 },
+      "nandurbar": { "lat": 21.5141622, "lng": 74.5405513 },
+      "palghar": { "lat": 19.757249, "lng": 73.0931199 },
+      "raigad": { "lat": 18.4928092, "lng": 73.138071 },
+      "ratnagiri": { "lat": 17.2826079, "lng": 73.4569787 },
+      "sindhudurg": { "lat": 16.1357193, "lng": 73.6522086 },
+      "satara": { "lat": 17.6361289, "lng": 74.2982781 },
+      "sangli": { "lat": 17.1726928, "lng": 74.5867654 },
+      "gondia": { "lat": 21.455228, "lng": 80.1962729 },
+      "gadchiroli": { "lat": 19.7590704, "lng": 80.1622807 },
+      "abb circle": { "lat": 19.9934, "lng": 73.7634 },
+      "cllg road": { "lat": 20.0076, "lng": 73.7601 },
+      "college road": { "lat": 20.0076, "lng": 73.7601 },
+      "nashik road": { "lat": 19.9482, "lng": 73.8378 },
+      "nashik road railway station": { "lat": 19.9482, "lng": 73.8378 },
+      "cbs": { "lat": 19.9975, "lng": 73.7898 },
+      "cbs nashik": { "lat": 19.9975, "lng": 73.7898 },
+      "dwarka": { "lat": 19.9914, "lng": 73.8018 }
+    };
     
     if (newRequest.from && newRequest.to) {
       try {
         const getCoords = async (city) => {
-          const apiRes = await axios.get(`https://photon.komoot.io/api/?q=${encodeURIComponent(city)}&limit=1`, {
-            timeout: 3000
+          const lower = city.toLowerCase().trim();
+          const cleanCity = lower.split('(')[0].trim();
+          if (fallbackCities[cleanCity]) {
+            return fallbackCities[cleanCity];
+          }
+          // Restrict search to Maharashtra using bounding box (bbox=minLon,minLat,maxLon,maxLat)
+          const apiRes = await axios.get(`https://photon.komoot.io/api/?q=${encodeURIComponent(cleanCity + ', Maharashtra')}&bbox=72.6,15.6,80.9,22.0&limit=1`, {
+            timeout: 5000
           });
           if (apiRes.data && apiRes.data.features && apiRes.data.features.length > 0) {
             return { 

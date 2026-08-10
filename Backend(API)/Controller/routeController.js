@@ -234,12 +234,13 @@ const updateLiveLocation = async (req, res) => {
           const distance = osrmRes.data.routes[0].distance;
           const distanceKm = (distance / 1000).toFixed(1);
           
-          // Mock traffic factor for demo based on probability
-          let trafficFactor = 1.0;
+          // Mock traffic factor to match real-world Indian city bus speeds (which are ~15-20 km/h)
+          // OSRM base speeds are too fast (~60 km/h), so we multiply by ~2.5x - 3.2x to match Google Maps ETA
+          let trafficFactor = 2.5;
           let trafficText = "Clear";
           const rand = Math.random();
-          if (rand > 0.7) { trafficFactor = 1.4; trafficText = "Heavy"; }
-          else if (rand > 0.4) { trafficFactor = 1.2; trafficText = "Moderate"; }
+          if (rand > 0.7) { trafficFactor = 3.2; trafficText = "Heavy"; }
+          else if (rand > 0.4) { trafficFactor = 2.8; trafficText = "Moderate"; }
           
           const totalMinutes = Math.ceil((seconds * trafficFactor) / 60);
           etaMinutes = `${totalMinutes} min|${distanceKm} km|${trafficText}`;
@@ -266,11 +267,7 @@ const updateLiveLocation = async (req, res) => {
 
     const io = req.app.get('socketio');
     if (io) {
-      io.emit('bus_location_updated', {
-        busNumber: updatedBus.busNumber,
-        currentLocation: updatedBus.currentLocation,
-        etaMinutes: updatedBus.etaMinutes
-      });
+      io.emit('bus_location_updated', updatedBus);
     }
 
     res.status(200).json({ success: true, data: updatedBus });

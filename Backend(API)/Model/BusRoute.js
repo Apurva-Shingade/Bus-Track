@@ -28,4 +28,10 @@ const busRouteSchema = new mongoose.Schema({
   currentLocation: { lat: Number, lng: Number }
 }, { timestamps: true });
 
+// Auto-delete user-created (Crowdsourced) buses 1 hour (3600s) after their last update
+busRouteSchema.index(
+  { updatedAt: 1 }, 
+  { expireAfterSeconds: 3600, partialFilterExpression: { gpsTier: 'Crowdsourced (User)' } }
+);
+
 module.exports = mongoose.model('BusRoute', busRouteSchema);

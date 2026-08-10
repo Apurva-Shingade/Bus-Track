@@ -19,7 +19,7 @@ const RoutingMachine = ({ waypoints, color = '#0d6efd' }) => {
       waypoints: validWaypoints.map(wp => L.latLng(wp.lat, wp.lng)),
       routeWhileDragging: false,
       addWaypoints: false,
-      fitSelectedRoutes: true,
+      fitSelectedRoutes: false, // Disabled so map doesn't violently snap on every live update
       showAlternatives: false,
       lineOptions: {
         styles: [{ color: color, weight: 5, opacity: 0.8 }]
