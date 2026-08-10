@@ -493,7 +493,7 @@ const LiveTrackerPrivate = () => {
       <div className="d-flex flex-grow-1 overflow-hidden">
         
         {/* Left Sidebar */}
-        <div className="sidebar-left d-flex flex-column bg-dark text-white" style={{ width: '340px', minWidth: '340px' }}>
+        <div className="sidebar-left d-flex flex-column bg-dark text-white">
           <div className="p-3 border-bottom border-secondary border-opacity-25">
             
             {/* Mode Toggle Switch */}

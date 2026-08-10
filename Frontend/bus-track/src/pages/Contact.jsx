@@ -132,7 +132,7 @@ const Contact = () => {
         <Row className="g-0 min-vh-100 w-100">
 
           {/* Left Panel - Branding & Contact Information */}
-          <Col lg={4} className="d-none d-lg-flex flex-column justify-content-between p-5 border-end" style={{ backgroundColor: '#dfdbdb' }}>
+          <Col lg={4} xs={12} className="d-flex flex-column justify-content-between p-4 p-lg-5 border-end-lg border-bottom" style={{ backgroundColor: '#dfdbdb' }}>
             
             <div>
               <div className="mb-4">

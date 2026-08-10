@@ -68,7 +68,7 @@ const Home = () => {
                 </Button>
               </div>
 
-              <div className="d-flex pt-4" style={{ borderTop: '1px solid #262626', maxWidth: '450px', gap: '40px' }}>
+              <div className="d-flex pt-4 flex-wrap gap-4 gap-md-5" style={{ borderTop: '1px solid #262626', maxWidth: '450px' }}>
                 <div>
                   <h3 className="m-0 fw-bolder fs-2">2,400+</h3>
                   <div className="text-georgia text-secondary fw-bold mt-1" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>ACTIVE RIDERS</div>
@@ -110,7 +110,7 @@ const Home = () => {
           </div>
 
           <Row className="align-items-center">
-            <Col lg={3} md={12} className="mb-4 lg-mb-0">
+            <Col lg={3} md={12} className="mb-4 mb-lg-0">
               <Card className="custom-card p-4 h-100">
                 <Card.Body className="p-0">
                   <div className="icon-circle bg-danger text-white fw-bold mb-4" style={{ width: '32px', height: '32px' }}>
@@ -128,7 +128,7 @@ const Home = () => {
               &rsaquo;
             </Col>
 
-            <Col lg={3} md={12} className="mb-4 lg-mb-0">
+            <Col lg={3} md={12} className="mb-4 mb-lg-0">
               <Card className="custom-card p-4 h-100">
                 <Card.Body className="p-0">
                   <div className="icon-circle bg-danger text-white fw-bold mb-4" style={{ width: '32px', height: '32px' }}>
@@ -146,7 +146,7 @@ const Home = () => {
               &rsaquo;
             </Col>
 
-            <Col lg={3} md={12} className="mb-4 lg-mb-0">
+            <Col lg={3} md={12} className="mb-4 mb-lg-0">
               <Card className="custom-card p-4 h-100">
                 <Card.Body className="p-0">
                   <div className="icon-circle bg-danger text-white fw-bold mb-4" style={{ width: '32px', height: '32px' }}>
@@ -421,7 +421,7 @@ const Home = () => {
           </div>
 
           <Row>
-            <Col lg={4} md={12} className="mb-4 lg-mb-0">
+            <Col lg={4} md={12} className="mb-4 mb-lg-0">
               <Card className="custom-card p-4 d-flex flex-column justify-content-between h-100">
                 <Card.Body className="p-0">
                   <div className="text-warning fs-5 mb-3">★★★★★</div>
@@ -441,7 +441,7 @@ const Home = () => {
               </Card>
             </Col>
 
-            <Col lg={4} md={12} className="mb-4 lg-mb-0">
+            <Col lg={4} md={12} className="mb-4 mb-lg-0">
               <Card className="custom-card p-4 d-flex flex-column justify-content-between h-100">
                 <Card.Body className="p-0">
                   <div className="text-warning fs-5 mb-3">★★★★★</div>
@@ -617,7 +617,7 @@ const Home = () => {
             </Col>
           </Row>
 
-          <div className="pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center text-secondary text-georgia" style={{ borderTop: '1px solid #222222' }}>
+          <div className="pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center text-secondary text-georgia text-center text-md-start" style={{ borderTop: '1px solid #222222' }}>
             <div className="mb-3 mb-md-0">
               © 2026 BUS TRACK · G.P. Khamgaon
             </div>

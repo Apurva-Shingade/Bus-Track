@@ -946,3 +946,68 @@ Staff Registration
   font-size: 0.8rem;
   display: inline-block;
 }
+
+/* ==========================================
+   Responsive Media Queries
+   ========================================== */
+
+@media (max-width: 991.98px) {
+  .section-padding { padding: 60px 0; }
+  
+  .navbar-main .navbar-collapse {
+    background-color: #000000;
+    padding: 15px;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    z-index: 1040;
+  }
+  
+  .nav-link-custom, .nav-link-secondary {
+    padding: 10px 15px !important;
+    border-bottom: 1px solid #1f1f1f;
+  }
+  
+  .live-tracker-layout {
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: calc(100vh - 70px);
+  }
+  .sidebar-left, .sidebar-right {
+    width: 100%;
+    min-width: 100%;
+  }
+  .sidebar-left { border-right: none !important; border-bottom: 1px solid #e2e8f0; }
+}
+
+@media (max-width: 767.98px) {
+  .heading-title, .text-huge { font-size: 2rem !important; }
+  
+  h1 { font-size: 2.5rem !important; }
+  h2 { font-size: 2rem !important; }
+  
+  .login-box, .staff-login-form-container, .registration-box {
+    padding: 25px 20px;
+    margin: 15px;
+  }
+
+  .login-left-panel, .staff-left-panel, .admin-left-panel {
+    border-right: none;
+    border-bottom: 1px solid #d1d5db;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+  }
+
+  .auth-split-layout {
+    flex-direction: column !important;
+  }
+
+  .section-padding { padding: 40px 0; }
+  
+  .footer-main { text-align: center; }
+  .footer-logo { margin: 0 auto 10px auto; display: block; }
+  .footer-desc { margin: 0 auto; }
+}

@@ -503,7 +503,7 @@ const LiveTrackerGovt = () => {
       <div className="d-flex flex-grow-1 overflow-hidden">
         
         {/* Left Sidebar */}
-        <div className="sidebar-left d-flex flex-column bg-dark text-white" style={{ width: '340px', minWidth: '340px' }}>
+        <div className="sidebar-left d-flex flex-column bg-dark text-white">
           <div className="p-3 border-bottom border-secondary border-opacity-25">
             {/* Mode Toggle Switch */}
             <div className="d-flex bg-black bg-opacity-25 border border-secondary border-opacity-50 p-1 rounded-3 mb-4">
