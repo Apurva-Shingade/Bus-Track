@@ -201,7 +201,7 @@ const Track = () => {
             You can switch fleets easily from inside the dashboard view
           </div>
           <div className="text-secondary text-085 font-georgia">
-            🔒 Location shared only while you're active - Stops automatically on tab close
+            <strong>Location shared only while you're active - Stops automatically on tab close</strong>  
           </div>
         </div>
       </Container>

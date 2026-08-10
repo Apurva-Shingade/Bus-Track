@@ -214,14 +214,14 @@ const Contact = () => {
                   onClick={() => setActiveTab('email')}
                   style={{ transition: 'all 0.3s ease' }}
                 >
-                  ✉️ Email Support
+                  Email Support
                 </div>
                 <div 
                   className={`role-link rounded-3 py-2 text-center w-100 fw-bold cursor-pointer ${activeTab === 'chat' ? 'bg-danger text-white' : 'text-secondary bg-white'}`}
                   onClick={() => setActiveTab('chat')}
                   style={{ transition: 'all 0.3s ease' }}
                 >
-                  🤖 Ask AI
+                   Ask AI
                 </div>
               </div>
 

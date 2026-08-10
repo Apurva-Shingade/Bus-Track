@@ -18,7 +18,7 @@ const Sidebar = () => {
             to="/" 
             className={`nav-link text-white rounded d-flex align-items-center gap-3 px-3 py-2 ${location.pathname === '/' || location.pathname === '/admin-dashboard' ? 'bg-danger shadow-sm' : ''}`}
           >
-            <span className="icon fs-5">📊</span>
+            <span className="icon fs-5">1</span>
             <span>System Overview</span>
           </Link>
         </li>
@@ -28,7 +28,7 @@ const Sidebar = () => {
             to="/manage-routes" 
             className={`nav-link text-white rounded d-flex align-items-center gap-3 px-3 py-2 ${location.pathname === '/manage-routes' ? 'bg-danger shadow-sm' : ''}`}
           >
-            <span className="icon fs-5">🗺️</span>
+            <span className="icon fs-5">2</span>
             <span>Manage Routes</span>
           </Link>
         </li>
@@ -38,7 +38,7 @@ const Sidebar = () => {
             to="/admin-contact" 
             className={`nav-link text-white rounded d-flex align-items-center gap-3 px-3 py-2 ${location.pathname === '/admin-contact' ? 'bg-danger shadow-sm' : ''}`}
           >
-            <span className="icon fs-5">✉️</span>
+            <span className="icon fs-5">3</span>
             <span>Messages</span>
           </Link>
         </li>
@@ -48,7 +48,7 @@ const Sidebar = () => {
             to="/dashboard/private-booking" 
             className={`nav-link text-white rounded d-flex align-items-center gap-3 px-3 py-2 ${location.pathname === '/dashboard/private-booking' ? 'bg-danger shadow-sm' : ''}`}
           >
-            <span className="icon fs-5">🚌</span>
+            <span className="icon fs-5">4</span>
             <span>Private Booking</span>
           </Link>
         </li>
